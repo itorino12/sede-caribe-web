@@ -105,24 +105,32 @@ const sueloGeo = (() => {
     const cx = (P.getX(idx[i]) + P.getX(idx[i + 1]) + P.getX(idx[i + 2])) / 3, cz = (P.getZ(idx[i]) + P.getZ(idx[i + 1]) + P.getZ(idx[i + 2])) / 3;
     if (!dentro(cx, cz)) quedan.push(idx[i], idx[i + 1], idx[i + 2]);
   }
-  const pos = Array.from(P.array), uv = Array.from(g.attributes.uv.array), gp = paso, fp = relieve.paso;
+  // el paso real de la malla gruesa (el ancho entre el número de divisiones, no `paso` redondeado) y el fino, la mitad
+  const gx = t.ancho / Math.max(1, Math.round(t.ancho / paso)), gz = t.largo / Math.max(1, Math.round(t.largo / paso));
+  const pos = Array.from(P.array), uv = Array.from(g.attributes.uv.array), costuras = [];
   for (let [x0, z0, x1, z1] of zonas) {   // la zona se ajusta a la malla gruesa, así los bordes empatan
-    x0 = t.x + Math.floor((x0 - t.x) / gp) * gp; z0 = t.z + Math.floor((z0 - t.z) / gp) * gp;
-    x1 = t.x + Math.ceil((x1 - t.x) / gp) * gp; z1 = t.z + Math.ceil((z1 - t.z) / gp) * gp;
-    const nx = Math.round((x1 - x0) / fp), nz = Math.round((z1 - z0) / fp), base = pos.length / 3;
+    x0 = t.x + Math.floor((x0 - t.x) / gx) * gx; z0 = t.z + Math.floor((z0 - t.z) / gz) * gz;
+    x1 = t.x + Math.ceil((x1 - t.x) / gx) * gx; z1 = t.z + Math.ceil((z1 - t.z) / gz) * gz;
+    const nx = Math.round((x1 - x0) / gx) * 2, nz = Math.round((z1 - z0) / gz) * 2, base = pos.length / 3;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-      const x = x0 + i * fp, z = z0 + j * fp;
+      const x = x0 + (i * gx) / 2, z = z0 + (j * gz) / 2;
       pos.push(x, 0, z); uv.push((x - t.x) / t.ancho, 1 - (z - t.z) / t.largo);
     }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const a = base + j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
       quedan.push(a, c, b, b, c, d);
     }
+    // en el borde, los vértices finos que caen a media arista gruesa toman el promedio de sus vecinos (que coinciden
+    // con vértices gruesos): sin eso quedaban grietas (líneas negras) entre la malla fina y la gruesa
+    const v = (i, j) => base + j * (nx + 1) + i;
+    for (let i = 1; i < nx; i += 2) for (const j of [0, nz]) costuras.push([v(i, j), v(i - 1, j), v(i + 1, j)]);
+    for (let j = 1; j < nz; j += 2) for (const i of [0, nx]) costuras.push([v(i, j), v(i, j - 1), v(i, j + 1)]);
   }
   const h = new THREE.BufferGeometry();
   h.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   h.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   h.setIndex(quedan);
+  h.userData.costuras = costuras;
   return h;
 })();
 function levantarSuelo() {   // se llama de nuevo cuando «asentar» empareja el terreno
@@ -146,6 +154,7 @@ function levantarSuelo() {   // se llama de nuevo cuando «asentar» empareja el
     }
     pos.setY(i, h);
   }
+  for (const [m, a, b] of sueloGeo.userData.costuras || []) pos.setY(m, (pos.getY(a) + pos.getY(b)) / 2);
   pos.needsUpdate = true;
   sueloGeo.computeVertexNormals(); sueloGeo.computeBoundingBox(); sueloGeo.computeBoundingSphere();
 }
