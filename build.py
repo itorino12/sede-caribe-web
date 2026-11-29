@@ -621,6 +621,7 @@ def main():
         ("accesibilidad.html", "accesibilidad.html", "Accesibilidad", "Compromiso de accesibilidad del sitio.", {}),
         ("declaracion-jurada.html", "declaracion.html", "Declaración Jurada de Horario y Jornada", "Formulario de la Declaración Jurada de Horario y Jornada de Trabajo (ORH) con revisión de jornada, traslapes y Observaciones, y descarga en PDF.", {}),
         ("sin-conexion.html", "sin-conexion.html", "Usar el sitio sin conexión", "Guardar en el teléfono las páginas de más uso para verlas sin señal ni datos.", {}),
+        ("tutorial.html", "tutorial.html", "Video tutorial del sitio", "Video narrado y con subtítulos que muestra cómo usar el sitio de la UCR Sede del Caribe.", {}),
         ("404.html", "404.html", "Página no encontrada", "La página que busca no existe o cambió de dirección.", {}),
     ]
     paginas += [(f"carreras/{x['id']}.html", "carrera.html", x["nombre"], x.get("resumen") or f"{x['grados']} en {x['nombre']}, UCR Sede del Caribe.", {"carrera": x})

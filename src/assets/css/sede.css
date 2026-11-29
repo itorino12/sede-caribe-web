@@ -1536,3 +1536,13 @@ body.hm-con-barra { padding-bottom: 5rem; }
 .colores__muestra i:first-child { margin-left: 0; }
 .colores__muestra i:nth-child(2) { background: var(--m2); }
 .colores__muestra i:nth-child(3) { background: var(--m3); }
+
+/* Video tutorial (tutorial.html) */
+.tutorial { max-width: 960px; }
+.tutorial__video { margin-bottom: 24px; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+.tutorial__capitulos { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tutorial__capitulos button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 8px 12px; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 4px; cursor: pointer; }
+.tutorial__capitulos button:hover { background: var(--niebla); }
+.tutorial__capitulos button[aria-current] { border-width: 3px; color: var(--enlace); font-weight: 700; }
+.tutorial__marca { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--enlace); }
+.tutorial__texto summary { cursor: pointer; font-weight: 700; padding: 10px 0; }

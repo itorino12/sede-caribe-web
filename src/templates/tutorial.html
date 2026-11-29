@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import encabezado with context %}
+{% block contenido %}
+{{ encabezado("Video tutorial del sitio", [("Actualidad", "noticias.html")], raiz, "Un recorrido de menos de cuatro minutos por todo lo que puede hacer en este sitio.") }}
+<div class="ancho pagina">
+  <div class="tutorial">
+    <video class="tutorial__video" controls preload="none" playsinline width="1280" height="720" poster="{{ raiz }}assets/video/tutorial-sitio-portada.jpg" aria-label="Video tutorial del sitio, narrado y con subtítulos">
+      <source src="{{ raiz }}assets/video/tutorial-sitio.mp4" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}assets/video/tutorial-sitio.mp4">Descargar el video</a>.
+    </video>
+    <h2>Capítulos</h2>
+    <ol class="tutorial__capitulos">
+      {% for seg, marca, titulo in [(0,"0:00","Bienvenida"),(21,"0:21","La portada"),(42,"0:42","Encuentre su carrera"),(59,"0:59","Carreras y mallas"),(72,"1:12","Horarios: arme el suyo"),(94,"1:34","Recorrido 3D"),(112,"1:52","El congo"),(131,"2:11","Agenda"),(145,"2:25","Vida estudiantil y servicios"),(157,"2:37","Investigación, Acción social y actualidad"),(171,"2:51","Declaración Jurada"),(189,"3:09","A su medida y directorio"),(204,"3:24","Cierre")] %}
+      <li><button type="button" data-segundo="{{ seg }}"><span class="tutorial__marca">{{ marca }}</span> {{ titulo }}</button></li>
+      {% endfor %}
+    </ol>
+    <details class="tutorial__texto">
+      <summary>Leer lo que dice el video</summary>
+      <p>Bienvenidos al sitio web de la Sede del Caribe de la Universidad de Costa Rica. En los próximos minutos le muestro todo lo que puede hacer aquí. Póngase cómodo; el café corre por su cuenta.</p>
+      <p>Si sabe lo que busca, escríbalo en el buscador. Si prefiere explorar, arriba están las noticias más recientes y los accesos directos. Más abajo, elija su camino: quiero estudiar aquí, ya estudio aquí, trabajo en la UCR o soy de la comunidad. Y la agenda de la próxima semana le avisa lo que viene.</p>
+      <p>¿Todavía no sabe qué estudiar? Es normal. Marque lo que le interesa, responda unas preguntas cortas y vea cuáles carreras de la Sede se acercan más a usted. Es una guía para empezar, no un test vocacional, y sus respuestas no se guardan.</p>
+      <p>Cada carrera tiene su propia página. En la mayoría encontrará la malla curricular interactiva: toque un curso y siga la ruta de sus requisitos. Así se planifica con calma y no a última hora.</p>
+      <p>Aquí puede armar su horario. Elija los cursos que quiere llevar y la página le propone combinaciones sin choques: con menos días en el campus, con menos huecos o empezando más tarde. También puede agregar grupos a mano. Es para planear, no sustituye la matrícula. Y si no sabe dónde queda un aula, tóquela y el mapa lo lleva.</p>
+      <p>Este es el campus en tres dimensiones. Gírelo, acérquese y toque un edificio para saber qué hay. Son treinta y siete lugares en cuatro zonas. Y si prefiere que lo lleven, active la visita guiada, con narración y música. Caminata sin sol y sin aguacero.</p>
+      <p>Y si tiene una duda, pregúntele al congo. Es el asistente con inteligencia artificial de la Sede. Pregúntele, por ejemplo, cómo solicitar una beca. Responde con base en la información del sitio y en documentos universitarios. Puede equivocarse, así que en trámites importantes confirme con la oficina correspondiente.</p>
+      <p>Matrícula, becas, pagos, graduaciones: todo está en la agenda. Filtre por tema, salte al mes que le interese y agréguela al calendario de su teléfono. Después no diga que nadie le avisó.</p>
+      <p>En Vida Estudiantil están Registro, becas, acompañamiento, consultorios, residencias y deporte. También puede conocer la biblioteca, el gimnasio y la piscina.</p>
+      <p>La Sede también investiga y trabaja con las comunidades. Conozca sus proyectos de investigación, trabajo comunal, extensión cultural y extensión docente, y siga las noticias.</p>
+      <p>Para quienes trabajamos en la Sede: en Docencia puede llenar la declaración jurada de horario y jornada, o subir la que ya tiene. La página señala posibles errores antes de que la entregue. Es una ayuda; no sustituye el criterio de Recursos Humanos.</p>
+      <p>Cambie los colores, agrande el texto, active el modo oscuro o el alto contraste, y detenga las animaciones. El sitio también puede consultarse sin conexión. Y en el directorio encuentra con quién comunicarse.</p>
+      <p>Eso es todo, o casi todo. Visite sedecaribe.ucr.ac.cr. Universidad de Costa Rica, Sede del Caribe: del Caribe, para el Caribe.</p>
+    </details>
+  </div>
+</div>
+<script src="{{ raiz }}assets/js/tutorial.js" defer></script>
+{% endblock %}
