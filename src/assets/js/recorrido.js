@@ -89,7 +89,7 @@ const textura = new THREE.TextureLoader().load(raiz.dataset.suelo, pedirDibujo);
 textura.colorSpace = THREE.SRGBColorSpace;
 textura.anisotropy = 4;
 // zonas [x0, z0, x1, z1] donde en celular el suelo va con la malla fina (ver sueloGeo)
-const PARCHES_FINOS = [[-142, 38, -116, 60]];   // escalera de la soda: el asfalto del parqueo junto al bajo
+const PARCHES_FINOS = [[-142, 42, -124, 60]];   // escalera de la soda: el asfalto del parqueo junto al bajo
 const sueloGeo = (() => {
   const paso = relieve ? relieve.paso * (liviano ? 2 : 1) : t.ancho;
   const g = new THREE.PlaneGeometry(t.ancho, t.largo, Math.max(1, Math.round(t.ancho / paso)), Math.max(1, Math.round(t.largo / paso)));
@@ -3667,22 +3667,6 @@ if (datos.campus.parqueo) {
     for (let k = 1; k < Math.round(L / 0.14); k++) pz(0.03, H - 0.1, 0.03, (L * k) / Math.round(L / 0.14), H / 2 + 0.1);
     g.position.set(a[0], 0, a[1]); g.rotation.y = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); registrar(g, null);
   }
-  // muro de contención en la orilla de un desnivel: tramos de concreto cuyo borde queda a ras del suelo de arriba
-  // (todos a la altura del suelo en «nivel_en», adentro del lado alto) y que bajan hasta el pie del talud
-  function muroContencion({ puntos, nivel_en: nivelEn }) {
-    const concretoM = mate(0xb9b6ad, { roughness: 0.95 }), hondo = 3.6;
-    for (let i = 0; i < puntos.length - 1; i++) {
-      const [ax, az] = puntos[i], [bx, bz] = puntos[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 2));
-      for (let k = 0; k < n; k++) {
-        const x = ax + ((bx - ax) * (k + 0.5)) / n, z = az + ((bz - az) * (k + 0.5)) / n, g = new THREE.Group();
-        const m = new THREE.Mesh(new THREE.BoxGeometry(L / n + 0.04, hondo, 0.3), concretoM); m.position.y = 0.06 - hondo / 2; g.add(m);
-        const c = new THREE.Mesh(new THREE.BoxGeometry(L / n + 0.04, 0.1, 0.4), mate(0xd2cfc6, { roughness: 0.9 })); c.position.y = 0.07; g.add(c);
-        g.position.set(x, 0, z); g.rotation.y = Math.atan2(-(bz - az), bx - ax);
-        g.userData.alturaDe = nivelEn;   // todos los tramos al nivel del parqueo
-        registrar(g, null);
-      }
-    }
-  }
   // pared de concreto (anotaciones): la que sostiene un portón; larga en x antes de girar
   function muro({ p, giro = 0, largo, alto, grueso }) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(largo, alto, grueso), mate(0xe9e7e0, { roughness: 0.9 }));
@@ -3691,7 +3675,7 @@ if (datos.campus.parqueo) {
     registrar(g, null);
   }
   for (const el of datos.campus.elementos || []) {
-    const hacer = { muro, pasillo, caseta, parqueo, bancas, escalera, rampa, descanso, mesas, explanada, alcantarilla, jardin, pluma, comedor, tanque, muro_contencion: muroContencion, muro_ucr: muroUcr, porton_gris: portonGris,
+    const hacer = { muro, pasillo, caseta, parqueo, bancas, escalera, rampa, descanso, mesas, explanada, alcantarilla, jardin, pluma, comedor, tanque, muro_ucr: muroUcr, porton_gris: portonGris,
       acera, cebra, porton_peatonal: portonPeatonal, puente_peatonal: puentePeatonal, arbol_grande: arbolGrande,
       ruedas_tren: ruedasTren, congos, carport, pasarela, bicicletas, rampa_doble: rampaDoble, punto_verde: puntoVerde, motos, pollitos, busto, entrada_registro: entradaRegistro, losa, muro_piedra: muroPiedra }[el.tipo];
     if (hacer) hacer(el);
@@ -3857,7 +3841,6 @@ if (datos.campus.parqueo) {
     if (caja.isEmpty()) return;
     caja.getSize(tam); caja.getCenter(centro);
     if (tam.y < 0.8 && caja.min.y < 0.6) { piezasPlanas(o); return; }   // a ras del suelo: se dobla
-    if (o.userData.alturaDe) { enteros.push({ o, h: alturaEn(...o.userData.alturaDe), huella: null }); return; }   // muro de contención
     if (o.userData.extremos) {   // puente: altura de los extremos; el terreno se empareja solo en los estribos
       const [a, b] = o.userData.extremos, hA = alturaEn(a[0], a[1]), hB = alturaEn(b[0], b[1]);
       const estribo = ([x, z]) => [[x - 4, z - 4], [x + 4, z - 4], [x + 4, z + 4], [x - 4, z + 4]];

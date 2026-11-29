@@ -334,14 +334,14 @@ LLANOS = [
     # (anotaciones, nov. 2026) la soda y el comedor van en un bajo; la escalera del final del parqueo baja a él
     # (anotaciones, nov. 2026) el asfalto del parqueo frente a la soda (techado, los tres espacios y el descanso de la
     # escalera) va llano, al nivel del parqueo; el bajo empieza a 1 m de su orilla
-    {"pol": [(-148.53, 40.12), (-138.43, 55.37), (-132.86, 51.89), (-121.49, 42.10), (-129.4, 32.36), (-138.62, 32.1)], "nivel": 3.6, "suave": 0.1},   # (anotaciones) llano hasta la orilla del asfalto, al nivel del arranque de la escalera
+    {"pol": [(-148.53, 40.12), (-138.43, 55.37), (-132.86, 51.89), (-121.49, 42.10), (-129.4, 32.36), (-138.62, 32.1)], "nivel": 3.6, "suave": 0.8},   # (anotaciones) llano hasta la orilla del asfalto, al nivel del arranque de la escalera
     # (anotaciones, nov. 2026) la cuña entre los tres espacios y el parqueo 6 es asfalto, llana como el resto del parqueo
     {"pol": [(-129.4, 32.36), (-122.01, 41.49), (-109.64, 41.28), (-113.41, 36.61), (-116.5, 27.0), (-127.5, 27.5)], "nivel": 3.6, "suave": 1.0},
     # (anotaciones) desde la escalera, el pasillo hasta la soda y detrás de la soda y el comedor
     # (anotaciones, nov. 2026) 1,8 m bajo el parqueo (la altura de la escalera): todo el zacate entre el parqueo, el
     # comedor y el pasillo 10, a 1 m de la orilla del asfalto;
     # junto a la escalera la orilla pasa por su pie, para que el descanso de concreto quede a nivel del parqueo
-    {"pol": [(-136.26, 60.04), (-137.6, 56.3), (-132.55, 52.25), (-121.10, 42.40), (-109.3, 42.4), (-99.6, 35.0), (-96.0, 46.0), (-87.0, 65.0), (-91.0, 82.0), (-100.0, 98.0), (-114.0, 106.0), (-130.0, 96.0), (-123.04, 76.37)],
+    {"pol": [(-136.26, 60.04), (-137.2, 56.8), (-132.16, 52.74), (-119.80, 42.34), (-109.3, 42.4), (-99.6, 35.0), (-96.0, 46.0), (-87.0, 65.0), (-91.0, 82.0), (-100.0, 98.0), (-114.0, 106.0), (-130.0, 96.0), (-123.04, 76.37)],
      "nivel": 1.6, "suave": 0.4},
     # (anotaciones) junto a la escalera el asfalto llega llano hasta el último escalón y el talud cae enseguida, bajo los escalones
     # (anotaciones, nov. 2026) sin rampa bajo la escalera: en celular la malla gruesa hacía un hueco en el asfalto a su lado
@@ -655,9 +655,6 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
                  "largo": 3.2, "ancho": 2.4, "alto": 1.3, "techado": False, "pasamanos": "celeste",   # (anotaciones) un solo pasamanos celeste, del lado del pasillo 10
                 
                  "arriba_en": a_metros(*marco(2, 0.2, 82)), "abajo_en": a_metros(*marco(2, 15.8, 82))})   # orilla del asfalto y pie del talud
-    # (anotaciones, nov. 2026) el desnivel entre el parqueo y el bajo va marcado: muro de contención de concreto en la
-    # orilla del asfalto, de la escalera hacia el este, con el borde a ras del parqueo
-    elem.append({"tipo": "muro_contencion", "id": None, "puntos": [[-132.45, 50.20], [-122.25, 41.42]], "nivel_en": [-128.0, 41.0]})
     elem.append({"tipo": "losa", "id": None, "p": a_metros(*marco(2, 18.0, 82)), "giro": round(math.radians(51), 3), "largo": 1.0, "ancho": 1.8, "color": "#9a8f80"})
     pasillo([marco(2, 20, 82), marco(2, 112, 82)], cortar_en_calle=False)   # el techito, hasta la entrada de la soda
     elem.append({"tipo": "muro_piedra", "id": None, "puntos": [a_metros(*marco(2, u, 66.5)) for u in (-60, -30, 0, 12)]})
