@@ -1392,6 +1392,9 @@ def main(pdf, sat=None):
     # el rinconcito de zacate entre los tres espacios y la explanada también es asfalto
     cv2.fillPoly(llenar_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in
                  [(-134.5, 30.4), (-128.0, 29.8), (-128.6, 32.6), (-131.5, 35.0)]], np.int32)], 255)
+    # (anotaciones, nov. 2026) en el arranque de la escalera de la soda el asfalto llega parejo, sin la franja clara del
+    # cordón que se veía como un hueco junto a la columna del techado
+    cv2.fillPoly(llenar_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in [(-137.4, 52.29), (-136.33, 53.61), (-130.89, 49.2), (-131.96, 47.88)]], np.int32)], 255)
     quitar_[llenar_ > 0] = 0
     for m_ in (calles, acceso, extra["calles_extra"], extra["asfalto"]):
         m_[quitar_ > 0] = 0
