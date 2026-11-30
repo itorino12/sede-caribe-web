@@ -349,8 +349,6 @@ LLANOS = [
     # (anotaciones, nov. 2026) el asfalto arriba de la escalera, del lado del techado, va a nivel del parqueo (ahí se
     # hundía): va al final para que el bajo no lo tape
     {"pol": [(-139.26, 50.32), (-136.3, 53.97), (-133.93, 52.05), (-136.89, 48.4)], "nivel": 3.6, "suave": 0.1},
-    # (anotaciones, nov. 2026) al costado de la escalera, del lado del parqueo, el terreno baja al ras de los escalones
-    {"pol": [(-132.77, 49.82), (-130.44, 52.7), (-129.47, 51.91), (-131.8, 49.03)], "nivel": 3.6, "rampa": [(-132.18, 49.99), 3.6, (-130.17, 52.48), 1.6], "suave": 0.1},
 ]
 # (anotaciones) al este del puente de residencias la quebrada va poco honda entre las dos mallas: sin zanja
 CAUCE_SOMERO = [{"x": (112.0, 178.0), "hondo": 1.1, "rampa": 9.0}]

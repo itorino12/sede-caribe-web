@@ -83,13 +83,23 @@ function alturaEn(x, z) {
   const fx = (x - r.x) / r.paso, fz = (z - r.z) / r.paso;
   if (!(fx >= 0 && fz >= 0 && fx <= r.nx - 1 && fz <= r.nz - 1)) return 0;
   const i = Math.min(Math.floor(fx), r.nx - 2), j = Math.min(Math.floor(fz), r.nz - 2), u = fx - i, v = fz - j, k = j * r.nx + i, h = r.h;
-  return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + r.nx] * (1 - u) + h[k + r.nx + 1] * u) * v;
+  let y = (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + r.nx] * (1 - u) + h[k + r.nx + 1] * u) * v;
+  for (const q of RELLENOS) if (dentroPol(x, z, q.pol)) {
+    const [ax, az] = q.a, ex = q.b[0] - ax, ez = q.b[1] - az, f = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)));
+    y = Math.max(y, q.na + (q.nb - q.na) * f);
+  }
+  return y;
 }
 const textura = new THREE.TextureLoader().load(raiz.dataset.suelo, pedirDibujo);
 textura.colorSpace = THREE.SRGBColorSpace;
 textura.anisotropy = 4;
 // zonas [x0, z0, x1, z1] donde en celular el suelo va con la malla fina (ver sueloGeo)
-const PARCHES_FINOS = [[-142, 42, -124, 60]];   // escalera de la soda: el asfalto del parqueo junto al bajo
+const PARCHES_FINOS = [[-142, 42, -124, 60]];
+// rellenos más finos que la malla del relieve (2 m): adentro, el terreno sube (nunca baja) a una rampa que va de «na» en «a»
+// a «nb» en «b» (en celular la malla fina de PARCHES_FINOS va cada metro para seguirlos). Escalera de la soda: al costado
+// del lado del parqueo el terreno queda al ras de los escalones
+const RELLENOS = [{ pol: [[-133.05, 49.4], [-130.59, 52.43], [-129.5, 51.55], [-131.96, 48.52]], a: [-133.66, 50.55], na: 3.58, b: [-131.65, 53.03], nb: 1.62 }];   // la línea de los escalones
+const dentroPol = (x, z, pol) => { let d = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, zi] = pol[i], [xj, zj] = pol[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) d = !d; } return d; };   // escalera de la soda: el asfalto del parqueo junto al bajo
 const sueloGeo = (() => {
   const paso = relieve ? relieve.paso * (liviano ? 2 : 1) : t.ancho;
   const g = new THREE.PlaneGeometry(t.ancho, t.largo, Math.max(1, Math.round(t.ancho / paso)), Math.max(1, Math.round(t.largo / paso)));
@@ -111,9 +121,10 @@ const sueloGeo = (() => {
   for (let [x0, z0, x1, z1] of zonas) {   // la zona se ajusta a la malla gruesa, así los bordes empatan
     x0 = t.x + Math.floor((x0 - t.x) / gx) * gx; z0 = t.z + Math.floor((z0 - t.z) / gz) * gz;
     x1 = t.x + Math.ceil((x1 - t.x) / gx) * gx; z1 = t.z + Math.ceil((z1 - t.z) / gz) * gz;
-    const nx = Math.round((x1 - x0) / gx) * 2, nz = Math.round((z1 - z0) / gz) * 2, base = pos.length / 3;
+    const K = 4;   // cada metro: sigue los RELLENOS
+    const nx = Math.round((x1 - x0) / gx) * K, nz = Math.round((z1 - z0) / gz) * K, base = pos.length / 3;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-      const x = x0 + (i * gx) / 2, z = z0 + (j * gz) / 2;
+      const x = x0 + (i * gx) / K, z = z0 + (j * gz) / K;
       pos.push(x, 0, z); uv.push((x - t.x) / t.ancho, 1 - (z - t.z) / t.largo);
     }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -123,8 +134,8 @@ const sueloGeo = (() => {
     // en el borde, los vértices finos que caen a media arista gruesa toman el promedio de sus vecinos (que coinciden
     // con vértices gruesos): sin eso quedaban grietas (líneas negras) entre la malla fina y la gruesa
     const v = (i, j) => base + j * (nx + 1) + i;
-    for (let i = 1; i < nx; i += 2) for (const j of [0, nz]) costuras.push([v(i, j), v(i - 1, j), v(i + 1, j)]);
-    for (let j = 1; j < nz; j += 2) for (const i of [0, nx]) costuras.push([v(i, j), v(i, j - 1), v(i, j + 1)]);
+    for (let i = 0; i < nx; i++) if (i % K) for (const j of [0, nz]) { const a = i - (i % K); costuras.push([v(i, j), v(a, j), v(a + K, j), (i % K) / K]); }
+    for (let j = 0; j < nz; j++) if (j % K) for (const i of [0, nx]) { const a = j - (j % K); costuras.push([v(i, j), v(i, a), v(i, a + K), (j % K) / K]); }
   }
   const h = new THREE.BufferGeometry();
   h.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -154,7 +165,7 @@ function levantarSuelo() {   // se llama de nuevo cuando «asentar» empareja el
     }
     pos.setY(i, h);
   }
-  for (const [m, a, b] of sueloGeo.userData.costuras || []) pos.setY(m, (pos.getY(a) + pos.getY(b)) / 2);
+  for (const [m, a, b, f] of sueloGeo.userData.costuras || []) pos.setY(m, pos.getY(a) * (1 - f) + pos.getY(b) * f);
   pos.needsUpdate = true;
   sueloGeo.computeVertexNormals(); sueloGeo.computeBoundingBox(); sueloGeo.computeBoundingSphere();
 }
