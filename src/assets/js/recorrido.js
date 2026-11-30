@@ -3895,9 +3895,9 @@ if (datos.campus.parqueo) {
         const d = Math.hypot(x - ax - t2 * ex, z - az - t2 * ez);
         if (d > borde) continue;
         const rasante = y[k] + (y[k + 1] - y[k]) * t2 - 0.03, c = j * r.nx + i;
-        // junto a la escalera de la soda (PARCHES_FINOS) la orilla del pasillo de abajo no arrastra hacia abajo el
-        // asfalto del parqueo, que va más de 1 m más arriba
-        if (d > nucleo && r.h[c] > rasante + 0.3 && PARCHES_FINOS.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
+        // junto a la escalera de la soda (PARCHES_FINOS) el pasillo 10, que va más abajo, solo baja su propia franja:
+        // el asfalto del parqueo sigue a nivel hasta el muro de piedra que los separa
+        if (d > ancho / 2 + 0.3 && r.h[c] > rasante + 0.3 && PARCHES_FINOS.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
         let w = d <= nucleo ? 1 : 1 - (d - nucleo) / (borde - nucleo); w = w * w * (3 - 2 * w);
         r.h[c] = r.h[c] * (1 - w) + rasante * w;
         if (d <= ancho / 2 + 0.5) (r.bajo ||= new Uint8Array(r.nx * r.nz))[c] = 1;   // bajo el piso (ver levantarSuelo)
