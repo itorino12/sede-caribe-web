@@ -1428,6 +1428,11 @@ def main(pdf, sat=None):
     # (anotaciones) las rayas de este parqueo ya no se pintan en la textura: recorrido.js las dibuja todas iguales
     # (filas del centro, divisor y filas de los bordes)
     pintar(carretera, (112, 116, 122), borde=(88, 92, 98))
+    # (anotaciones, nov. 2026) en el arranque de la escalera de la soda, asfalto parejo sin los bordes claros de las manchas
+    # de alrededor (en perspectiva se veían como un hueco junto a la columna del techado)
+    arranque_ = np.zeros_like(calles)
+    cv2.fillPoly(arranque_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in [(-138.11, 52.21), (-136.91, 53.69), (-131.08, 48.97), (-132.28, 47.49)]], np.int32)], 255)
+    pintar(arranque_, (80, 84, 90))
     # sombra suave bajo cada edificio (contacto con el suelo)
     sombra = np.zeros((y1 - y0, x1 - x0), np.uint8)
     for e in EDIFICIOS:
