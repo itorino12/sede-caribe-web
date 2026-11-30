@@ -346,6 +346,9 @@ LLANOS = [
     # (anotaciones) junto a la escalera el asfalto llega llano hasta el último escalón y el talud cae enseguida, bajo los escalones
     # (anotaciones, nov. 2026) sin rampa bajo la escalera: en celular la malla gruesa hacía un hueco en el asfalto a su lado
 
+    # (anotaciones, nov. 2026) alrededor de la escalera el parqueo llega a nivel: hasta el escalón de arriba, a los dos
+    # lados de su arranque y, del lado del parqueo, hasta su pie (no hay hueco): va al final para que el bajo no lo tape
+    {"pol": [(-133.21, 49.28), (-130.63, 52.46), (-127.25, 49.72), (-129.83, 46.54)], "nivel": 3.6, "suave": 0.1},
 ]
 # (anotaciones) al este del puente de residencias la quebrada va poco honda entre las dos mallas: sin zanja
 CAUCE_SOMERO = [{"x": (112.0, 178.0), "hondo": 1.1, "rampa": 9.0}]
@@ -1389,6 +1392,10 @@ def main(pdf, sat=None):
     # el rinconcito de zacate entre los tres espacios y la explanada también es asfalto
     cv2.fillPoly(llenar_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in
                  [(-134.5, 30.4), (-128.0, 29.8), (-128.6, 32.6), (-131.5, 35.0)]], np.int32)], 255)
+    # (anotaciones, nov. 2026) junto a la escalera de la soda el asfalto llega hasta el escalón de arriba y, del lado
+    # del parqueo, sigue a su lado hasta el pie (no hay hueco ni zacate)
+    for q_ in ([(-133.21, 49.28), (-130.63, 52.46), (-127.25, 49.72), (-129.83, 46.54)], [(-136.61, 48.81), (-134.66, 51.22), (-130.23, 47.63), (-132.18, 45.22)]):
+        cv2.fillPoly(llenar_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in q_], np.int32)], 255)
     quitar_[llenar_ > 0] = 0
     for m_ in (calles, acceso, extra["calles_extra"], extra["asfalto"]):
         m_[quitar_ > 0] = 0
