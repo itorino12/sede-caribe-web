@@ -654,12 +654,13 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
     # corta que baja hacia la soda con una baranda azul en U en medio, y un camino de lastre que llega a la punta del
     # techito. El techito es un pasillo propio que va a la soda; el pasillo 10 llega en curva y se le une de lado. Del
     # lado del parqueo, el pasillo 10 lleva un muro bajo de piedra bola con lastre (el talud del parqueo)
-    elem.append({"tipo": "escalera", "id": None, "p": a_metros(*marco(2, 9.6, 82)), "giro": round(math.radians(51 + 180), 3),   # baja hacia la soda
+    V_ESC = 78   # (anotaciones, nov. 2026) la escalera 1 m más lejos del parqueo preferencial (techado); su losa y el arranque del techito van con ella
+    elem.append({"tipo": "escalera", "id": None, "p": a_metros(*marco(2, 9.6, V_ESC)), "giro": round(math.radians(51 + 180), 3),   # baja hacia la soda
                  "largo": 3.2, "ancho": 2.4, "alto": 1.3, "techado": False, "pasamanos": "celeste",   # (anotaciones) un solo pasamanos celeste, del lado del pasillo 10
                 
-                 "arriba_en": a_metros(*marco(2, 0.2, 82)), "abajo_en": a_metros(*marco(2, 15.8, 82))})   # orilla del asfalto y pie del talud
-    elem.append({"tipo": "losa", "id": None, "p": a_metros(*marco(2, 18.0, 82)), "giro": round(math.radians(51), 3), "largo": 1.0, "ancho": 1.8, "color": "#9a8f80"})
-    pasillo([marco(2, 20, 82), marco(2, 112, 82)], cortar_en_calle=False)   # el techito, hasta la entrada de la soda
+                 "arriba_en": a_metros(*marco(2, 0.2, V_ESC)), "abajo_en": a_metros(*marco(2, 15.8, V_ESC))})   # orilla del asfalto y pie del talud
+    elem.append({"tipo": "losa", "id": None, "p": a_metros(*marco(2, 18.0, V_ESC)), "giro": round(math.radians(51), 3), "largo": 1.0, "ancho": 1.8, "color": "#9a8f80"})
+    pasillo([marco(2, 20, V_ESC), marco(2, 112, 82)], cortar_en_calle=False)   # el techito, hasta la entrada de la soda
     elem.append({"tipo": "muro_piedra", "id": None, "puntos": [a_metros(*marco(2, u, 66.5)) for u in (-60, -30, 0, 12)]})
     union7 = junto_calle([(1080, 1392)], 15, calles)
     pasillo([marco(7, -74, 6), marco(7, -90, 2), (1118, 1374)] + union7)

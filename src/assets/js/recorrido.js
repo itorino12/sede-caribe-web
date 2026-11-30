@@ -77,6 +77,14 @@ const relieve = (() => {
   return { ...r, h };
 })();
 // altura del terreno (m) en un punto; «asentar» empareja después la malla bajo los lugares que se suben enteros
+function alturaBase(x, z) {
+  const r = relieve;
+  if (!r) return 0;
+  const fx = (x - r.x) / r.paso, fz = (z - r.z) / r.paso;
+  if (!(fx >= 0 && fz >= 0 && fx <= r.nx - 1 && fz <= r.nz - 1)) return 0;
+  const i = Math.min(Math.floor(fx), r.nx - 2), j = Math.min(Math.floor(fz), r.nz - 2), u = fx - i, v = fz - j, k = j * r.nx + i, h = r.h;
+  return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + r.nx] * (1 - u) + h[k + r.nx + 1] * u) * v;
+}
 function alturaEn(x, z) {
   const r = relieve;
   if (!r) return 0;
@@ -84,9 +92,14 @@ function alturaEn(x, z) {
   if (!(fx >= 0 && fz >= 0 && fx <= r.nx - 1 && fz <= r.nz - 1)) return 0;
   const i = Math.min(Math.floor(fx), r.nx - 2), j = Math.min(Math.floor(fz), r.nz - 2), u = fx - i, v = fz - j, k = j * r.nx + i, h = r.h;
   let y = (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + r.nx] * (1 - u) + h[k + r.nx + 1] * u) * v;
-  for (const q of RELLENOS) if (dentroPol(x, z, q.pol)) {
-    const [ax, az] = q.a, ex = q.b[0] - ax, ez = q.b[1] - az, f = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)));
-    y = Math.max(y, q.na + (q.nb - q.na) * f);
+  for (const q of RELLENOS) {
+    const t = (x - q.a[0]) * q.ux + (z - q.a[1]) * q.uz, w = Math.abs(-(x - q.a[0]) * q.uz + (z - q.a[1]) * q.ux);
+    if (t < 0 || t > q.L + 0.3 || w > q.medio + 2.2) continue;
+    q.na ??= alturaBase(...q.a); q.nb ??= alturaBase(q.a[0] + q.ux * q.L, q.a[1] + q.uz * q.L);
+    const linea = q.na + (q.nb - q.na) * Math.min(1, t / q.L) - 0.03;   // justo bajo los escalones
+    const f = w <= q.medio + 0.3 ? 1 : 1 - (w - q.medio - 0.3) / 1.9, s = f * f * (3 - 2 * f);   // a los lados se funde
+    const g = Math.min(1, t / 0.4, (q.L + 0.3 - t) / 0.6);   // y en las puntas
+    y = y + (linea - y) * s * Math.max(0, g);
   }
   return y;
 }
@@ -95,10 +108,14 @@ textura.colorSpace = THREE.SRGBColorSpace;
 textura.anisotropy = 4;
 // zonas [x0, z0, x1, z1] donde en celular el suelo va con la malla fina (ver sueloGeo)
 const PARCHES_FINOS = [[-142, 42, -124, 60]];
-// rellenos más finos que la malla del relieve (2 m): adentro, el terreno sube (nunca baja) a una rampa que va de «na» en «a»
-// a «nb» en «b» (en celular la malla fina de PARCHES_FINOS va cada metro para seguirlos). Escalera de la soda: al costado
-// del lado del parqueo el terreno queda al ras de los escalones
-const RELLENOS = [{ pol: [[-133.05, 49.4], [-130.59, 52.43], [-129.5, 51.55], [-131.96, 48.52]], a: [-133.66, 50.55], na: 3.58, b: [-131.65, 53.03], nb: 1.62 }];   // la línea de los escalones
+// Junto a una escalera que baja un talud (`arriba_en`/`abajo_en`) el terreno sigue la línea de los escalones: a su
+// lado queda justo debajo de ellos y, más afuera, se funde con el terreno de alrededor (sin huecos ni bordes que
+// asomen por los escalones). Es más fino que la malla del relieve (2 m); en celular la malla de PARCHES_FINOS va cada
+// metro para seguirlo
+const RELLENOS = (datos.campus.elementos || []).filter((e) => e.tipo === "escalera" && e.arriba_en).map((e) => {
+  const [ax, az] = e.arriba_en, [bx, bz] = e.abajo_en, L = Math.hypot(bx - ax, bz - az);
+  return { a: e.arriba_en, ux: (bx - ax) / L, uz: (bz - az) / L, L, medio: e.ancho / 2 };
+});
 const dentroPol = (x, z, pol) => { let d = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, zi] = pol[i], [xj, zj] = pol[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) d = !d; } return d; };   // escalera de la soda: el asfalto del parqueo junto al bajo
 const sueloGeo = (() => {
   const paso = relieve ? relieve.paso * (liviano ? 2 : 1) : t.ancho;
