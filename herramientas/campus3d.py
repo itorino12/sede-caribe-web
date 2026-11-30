@@ -346,6 +346,9 @@ LLANOS = [
     # (anotaciones) junto a la escalera el asfalto llega llano hasta el último escalón y el talud cae enseguida, bajo los escalones
     # (anotaciones, nov. 2026) sin rampa bajo la escalera: en celular la malla gruesa hacía un hueco en el asfalto a su lado
 
+    # (anotaciones, nov. 2026) el asfalto arriba de la escalera, del lado del techado, va a nivel del parqueo (ahí se
+    # hundía): va al final para que el bajo no lo tape
+    {"pol": [(-140.27, 51.14), (-137.87, 54.09), (-134.49, 51.35), (-136.89, 48.4)], "nivel": 3.6, "suave": 0.1},
 ]
 # (anotaciones) al este del puente de residencias la quebrada va poco honda entre las dos mallas: sin zanja
 CAUCE_SOMERO = [{"x": (112.0, 178.0), "hondo": 1.1, "rampa": 9.0}]
