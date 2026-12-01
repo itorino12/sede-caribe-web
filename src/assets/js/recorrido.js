@@ -94,11 +94,12 @@ function alturaEn(x, z) {
   let y = (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + r.nx] * (1 - u) + h[k + r.nx + 1] * u) * v;
   for (const q of RELLENOS) {
     const t = (x - q.a[0]) * q.ux + (z - q.a[1]) * q.uz, w = Math.abs(-(x - q.a[0]) * q.uz + (z - q.a[1]) * q.ux);
-    if (t < 0 || t > q.L + 0.3 || w > q.medio + 2.2) continue;
+    // antes del escalón de arriba el asfalto sigue a su nivel hasta la escalera (sin hueco frente al primer escalón)
+    if (t < q.t0 || t > q.t1 + 0.3 || w > q.medio + 2.2) continue;
     q.na ??= alturaBase(...q.a); q.nb ??= alturaBase(q.a[0] + q.ux * q.L, q.a[1] + q.uz * q.L);
-    const linea = q.na + (q.nb - q.na) * Math.min(1, t / q.L) - 0.03;   // justo bajo los escalones
+    const linea = q.na + (q.nb - q.na) * Math.min(1, (t - q.t0) / (q.t1 - q.t0)) - 0.03;   // justo bajo los escalones
     const f = w <= q.medio + 0.3 ? 1 : 1 - (w - q.medio - 0.3) / 1.9, s = f * f * (3 - 2 * f);   // a los lados se funde
-    const g = Math.min(1, t / 0.4, (q.L + 0.3 - t) / 0.6);   // y en las puntas
+    const g = Math.min(1, (q.t1 + 0.3 - t) / 0.6);   // y al pie
     y = y + (linea - y) * s * Math.max(0, g);
   }
   return y;
@@ -114,7 +115,9 @@ const PARCHES_FINOS = [[-142, 42, -124, 60]];
 // metro para seguirlo
 const RELLENOS = (datos.campus.elementos || []).filter((e) => e.tipo === "escalera" && e.arriba_en).map((e) => {
   const [ax, az] = e.arriba_en, [bx, bz] = e.abajo_en, L = Math.hypot(bx - ax, bz - az);
-  return { a: e.arriba_en, ux: (bx - ax) / L, uz: (bz - az) / L, L, medio: e.ancho / 2 };
+  const ux = (bx - ax) / L, uz = (bz - az) / L, c = (e.p[0] - ax) * ux + (e.p[1] - az) * uz;   // centro de la escalera sobre el eje
+  // t0..t1: de su escalón de arriba a su pie (arriba_en queda en la orilla del asfalto, antes del primer escalón)
+  return { a: e.arriba_en, ux, uz, L, t0: c - e.largo / 2, t1: c + e.largo / 2, medio: e.ancho / 2 };
 });
 const dentroPol = (x, z, pol) => { let d = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, zi] = pol[i], [xj, zj] = pol[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) d = !d; } return d; };   // escalera de la soda: el asfalto del parqueo junto al bajo
 const sueloGeo = (() => {

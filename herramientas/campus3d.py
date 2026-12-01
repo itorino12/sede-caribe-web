@@ -654,7 +654,7 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
     # corta que baja hacia la soda con una baranda azul en U en medio, y un camino de lastre que llega a la punta del
     # techito. El techito es un pasillo propio que va a la soda; el pasillo 10 llega en curva y se le une de lado. Del
     # lado del parqueo, el pasillo 10 lleva un muro bajo de piedra bola con lastre (el talud del parqueo)
-    V_ESC = 78   # (anotaciones, nov. 2026) la escalera 1 m más lejos del parqueo preferencial (techado); su losa y el arranque del techito van con ella
+    V_ESC = 86   # (anotaciones, nov. 2026) la escalera 1 m más lejos del parqueo preferencial (techado; en 78 quedaba pegada a él); su losa y el arranque del techito van con ella
     elem.append({"tipo": "escalera", "id": None, "p": a_metros(*marco(2, 9.6, V_ESC)), "giro": round(math.radians(51 + 180), 3),   # baja hacia la soda
                  "largo": 3.2, "ancho": 2.4, "alto": 1.3, "techado": False, "pasamanos": "celeste",   # (anotaciones) un solo pasamanos celeste, del lado del pasillo 10
                 
