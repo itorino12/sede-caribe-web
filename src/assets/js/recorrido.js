@@ -174,8 +174,11 @@ function levantarSuelo() {   // se llama de nuevo cuando «asentar» empareja el
     const x = pos.getX(i), z = pos.getZ(i);
     let h = alturaEn(x, z);
     if (cerca) {
+      // en la malla fina (PARCHES_FINOS) solo cuenta la celda del vértice: con dos celdas, el asfalto frente a la
+      // escalera de la soda bajaba hacia el pasillo 10 y el escalón de arriba quedaba como un tope
+      const c0 = PARCHES_FINOS.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? 0 : cerca;
       const i0 = Math.round((x - r.x) / r.paso), j0 = Math.round((z - r.z) / r.paso);
-      for (let j = j0 - cerca; j <= j0 + cerca; j++) for (let k = i0 - cerca; k <= i0 + cerca; k++) {
+      for (let j = j0 - c0; j <= j0 + c0; j++) for (let k = i0 - c0; k <= i0 + c0; k++) {
         if (j < 0 || k < 0 || j >= r.nz || k >= r.nx) continue;
         const c = j * r.nx + k;
         // solo diferencias chicas (el zacate que se asoma): si el camino va al pie de un talud (la escalera de la
@@ -2861,6 +2864,10 @@ if (datos.campus.parqueo) {
     for (let i = 0; i < n; i++) {
       const paso = new THREE.Mesh(new THREE.BoxGeometry(largo / n + 0.02, (h * (i + 1)) / n, ancho), concretoClaro);
       paso.position.set(-largo / 2 + (largo / n) * (i + 0.5), (h * (i + 1)) / n / 2, 0); g.add(paso);
+    }
+    if (arribaEn) {   // descanso liso al llegar del piso de arriba, al ras del escalón de arriba: sin tope donde empieza la escalera
+      const descanso = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, ancho), concretoClaro);
+      descanso.position.set(largo / 2 + 0.3, h - 0.2, 0); g.add(descanso);
     }
     const tubo = mate(0xaab0b5, { roughness: 0.5, metalness: 0.4 }), pend = Math.atan2(h, largo);
     if (pasamanos === "u") {   // (foto) una sola baranda azul en U, en medio, desde arriba de la escalera
