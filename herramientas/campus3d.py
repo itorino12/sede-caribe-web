@@ -1126,6 +1126,12 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
         norte27 = junto_calle([(860, 1515), (790, 1545), (720, 1570), (655, 1593), (610, 1610), (582, 1628)], 9, calles)
         # (anotaciones, dic. 2026) del cruce hacia Docencia el pasillo no tiene baranda
         pasillo([tramo26[-1], lado_se, lado_no] + norte27 + [marco(2, -100, 47)], 27, sin_baranda_tras_calle=True)
+        # (anotaciones, dic. 2026) el paso rayado va en diagonal, de la punta de un pasillo a la del otro: del largo
+        # del cruce de la calle, sin montarse sobre los pasillos
+        en_ = elem[-1]["en_calle"]
+        k0_ = en_.index(True); k1_ = k0_ + 1
+        while k1_ < len(en_) and en_[k1_]: k1_ += 1
+        next(e for e in elem if e["tipo"] == "alcantarilla")["extremos"] = [elem[-1]["puntos"][k0_ - 1], elem[-1]["puntos"][k1_]]
 
     # --- puente peatonal sobre la ruta 32 (32)
     xp = ensanchar(PUENTE_PEATONAL_X)

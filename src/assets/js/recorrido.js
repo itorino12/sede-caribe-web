@@ -3116,7 +3116,7 @@ if (datos.campus.parqueo) {
 
   // paso de la quebrada (28): la calle pasa sobre un tubo con cabezales de concreto, y encima la cruza una
   // plataforma de concreto rayado de lado a lado, con guía táctil, que une los dos pasillos techados
-  function alcantarilla({ id, p, giro, ancho, cabezales = true }) {
+  function alcantarilla({ id, p, giro, ancho, cabezales = true, extremos = null }) {
     const g = new THREE.Group(), concreto = mate(0xbfbdb5, { roughness: 0.95 });
     const boca = new THREE.MeshBasicMaterial({ color: 0x1d2326 });
     for (const lado of cabezales ? [-1, 1] : []) {   // sin cabezales: paso de concreto sobre la calle, sin quebrada   // local x: de lado a lado de la calle; local z: a lo largo de la calle
@@ -3125,12 +3125,21 @@ if (datos.campus.parqueo) {
       const ojo = new THREE.Mesh(new THREE.CircleGeometry(0.75, 18), boca); ojo.position.set(x + lado * 0.26, 0.1, 0); ojo.rotation.y = lado * Math.PI / 2; g.add(ojo);
       const baranda = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 4.2), azulColumna); baranda.position.set(x, 1.1, 0); g.add(baranda);
     }
-    const plataforma = new THREE.Mesh(new THREE.BoxGeometry(ancho + 0.6, 0.14, 3.2), mate(0xd3d1ca, { roughness: 0.95 }));
-    plataforma.position.y = 0.09; g.add(plataforma);
+    // paso rayado: de lado a lado de la calle o, con «extremos», en diagonal de la punta de un pasillo a la del otro
+    const paso = new THREE.Group(); g.add(paso);
+    let largoPaso = ancho + 0.6;
+    if (extremos) {
+      const [[ax, az], [bx, bz]] = extremos, ox = (ax + bx) / 2 - p[0], oz = (az + bz) / 2 - p[1];
+      largoPaso = Math.hypot(bx - ax, bz - az);
+      paso.position.set(ox * Math.cos(giro) - oz * Math.sin(giro), 0, ox * Math.sin(giro) + oz * Math.cos(giro));
+      paso.rotation.y = Math.atan2(-(bz - az), bx - ax) - giro;
+    }
+    const plataforma = new THREE.Mesh(new THREE.BoxGeometry(largoPaso, 0.14, 3.2), mate(0xd3d1ca, { roughness: 0.95 }));
+    plataforma.position.y = 0.09; paso.add(plataforma);
     const rayas = [];
-    for (let z = -1.4; z <= 1.41; z += 0.28) if (Math.abs(z) > 0.3) rayas.push([0, 0.165, z, ancho + 0.6, 0.02, 0.07]);
-    g.add(cajas(mate(0x9d9b94), rayas));
-    const guia = new THREE.Mesh(new THREE.BoxGeometry(ancho + 0.6, 0.03, 0.4), amarilloGuia); guia.position.y = 0.175; g.add(guia);
+    for (let z = -1.4; z <= 1.41; z += 0.28) if (Math.abs(z) > 0.3) rayas.push([0, 0.165, z, largoPaso, 0.02, 0.07]);
+    paso.add(cajas(mate(0x9d9b94), rayas));
+    const guia = new THREE.Mesh(new THREE.BoxGeometry(largoPaso, 0.03, 0.4), amarilloGuia); guia.position.y = 0.175; paso.add(guia);
     g.position.set(p[0], 0, p[1]); g.rotation.y = giro;
     g.userData.talud = 12;
     registrar(g, id, new THREE.Vector3(p[0], 3, p[1]), { pared: concreto, techo: concreto });
