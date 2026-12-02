@@ -1131,7 +1131,9 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
         en_ = elem[-1]["en_calle"]
         k0_ = en_.index(True); k1_ = k0_ + 1
         while k1_ < len(en_) and en_[k1_]: k1_ += 1
-        next(e for e in elem if e["tipo"] == "alcantarilla")["extremos"] = [elem[-1]["puntos"][k0_ - 1], elem[-1]["puntos"][k1_]]
+        alc_ = next(e for e in elem if e["tipo"] == "alcantarilla")
+        alc_["extremos"] = [elem[-1]["puntos"][k0_ - 1], elem[-1]["puntos"][k1_]]
+        alc_["cabezales"] = False   # (anotaciones, dic. 2026) sin los muros de concreto que salían junto a los pasillos
 
     # --- puente peatonal sobre la ruta 32 (32)
     xp = ensanchar(PUENTE_PEATONAL_X)
