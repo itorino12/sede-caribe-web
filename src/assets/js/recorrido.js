@@ -108,7 +108,7 @@ const textura = new THREE.TextureLoader().load(raiz.dataset.suelo, pedirDibujo);
 textura.colorSpace = THREE.SRGBColorSpace;
 textura.anisotropy = 4;
 // zonas [x0, z0, x1, z1] donde en celular el suelo va con la malla fina (ver sueloGeo)
-const PARCHES_FINOS = [[-142, 42, -124, 60]];
+const PARCHES_FINOS = [[-142, 42, -112, 66]];
 // Junto a una escalera que baja un talud (`arriba_en`/`abajo_en`) el terreno sigue la línea de los escalones: a su
 // lado queda justo debajo de ellos y, más afuera, se funde con el terreno de alrededor (sin huecos ni bordes que
 // asomen por los escalones). Es más fino que la malla del relieve (2 m); en celular la malla de PARCHES_FINOS va cada
