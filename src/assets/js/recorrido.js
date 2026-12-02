@@ -2593,7 +2593,7 @@ if (datos.campus.parqueo) {
   // pasillo techado (fotos): losa de concreto con guía táctil amarilla, columnas y cerchas azules, techo a dos
   // aguas de lámina verde agua y baranda azul del lado del zacate. Sin techo, es un sendero; si sube, va sobre
   // un muro celeste (las rampas a la explanada)
-  function pasillo({ id, puntos, ancho, techo = true, en_calle = [], alturas = [], baranda = true, rasante_recta = false }) {
+  function pasillo({ id, puntos, ancho, techo = true, en_calle = [], alturas = [], baranda = true, rasante_recta = false, baranda_hasta: barandaHasta = Infinity }) {
     const g = new THREE.Group(), pisos = [], guias = [], techos = [], columnas = [], barandas = [], muros = [];
     // sigue el terreno tramo a tramo (ver «asentar»); las franjas son los tramos de piso fuera de la calle
     const franjas = [];
@@ -2608,7 +2608,7 @@ if (datos.campus.parqueo) {
       pisos.push([cx, ym + 0.06, cz, ancho, 0.12, L, ang, -pend]);
       guias.push([cx, ym + 0.125, cz, 0.36, 0.02, L, ang, -pend]);
       if (ym > 0.25) for (const lado of [-1, 1]) muros.push([cx + nx * lado * (ancho / 2 - 0.1), ym / 2, cz + nz * lado * (ancho / 2 - 0.1), 0.2, ym, L, ang]);
-      const lados = !baranda ? [] : techo ? [1] : [-1, 1];
+      const lados = !baranda || i >= barandaHasta ? [] : techo ? [1] : [-1, 1];
       for (const lado of lados) barandas.push([cx + nx * lado * (ancho / 2 - 0.08), ym + 0.95, cz + nz * lado * (ancho / 2 - 0.08), 0.06, 0.06, L, ang, -pend]);
       if (techo) tramoTecho(techos, [ax, az], [bx, bz], y(i), y(i + 1), ancho);
     }
@@ -3586,6 +3586,69 @@ if (datos.campus.parqueo) {
     g.traverse((o) => { if (o.isMesh) { o.castShadow = !liviano; o.receiveShadow = true; } });
     g.position.set(p[0], 0, p[1]); g.rotation.y = giro; registrar(g, null);
   }
+  // centro de acopio de reciclaje (fotos, dic. 2026): jaula de malla electrosoldada verde con postes verdes y techo
+  // arqueado de lámina ondulada verde (la punta derecha cerrada en capota), adentro bolsas negras y cajas y, al fondo,
+  // los rótulos de papel y cartón, ordinarios y vidrio. Al frente, losa de concreto con cordón amarillo a la calle;
+  // a la derecha, en el zacate, un bolardo negro de luz y dos conos. Local: x a lo largo, +z hacia la calle
+  function reciclaje({ p, giro = 0 }) {
+    const g = new THREE.Group(), L = 4.6, D = 2.0, H = 2.15, LOSA = 1.4;
+    const verde = mate(0x2e6656, { roughness: 0.5, metalness: 0.35 }), concreto = mate(0xb9b6ad, { roughness: 0.95 });
+    const negro = mate(0x16181a, { roughness: 0.35 }), carton = mate(0xb08a5e, { roughness: 0.9 });
+    const caja = (w, h, d, m, x, y, z) => { const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); c.position.set(x, y, z); g.add(c); return c; };
+    caja(L + 0.3, 0.1, D + 0.2 + LOSA, concreto, 0, 0.05, LOSA / 2);                                   // losa
+    caja(L + 1.6, 0.16, 0.22, mate(0xe2b62c, { roughness: 0.8 }), 0.65, 0.08, D / 2 + LOSA + 0.1);    // cordón amarillo
+    // postes y malla (textura de cuadrícula con transparencia)
+    for (const x of [-L / 2, -L / 6, L / 6, L / 2]) for (const z of [-D / 2, D / 2]) caja(0.08, H, 0.08, verde, x, H / 2 + 0.1, z);
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64;
+    const cx = cv.getContext("2d"); cx.strokeStyle = "#2e6656"; cx.lineWidth = 5; cx.strokeRect(0, 0, 64, 64);   // un cuadro de la malla
+    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+    const panel = (w, h) => { const t = tex.clone(); t.repeat.set(w / 0.1, h / 0.2); t.needsUpdate = true;
+      return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.3 })); };
+    for (const z of [-D / 2, D / 2]) { const m = panel(L, H - 0.2); m.position.set(0, H / 2 + 0.2, z); g.add(m); }
+    for (const x of [-L / 2, L / 2]) { const m = panel(D, H - 0.2); m.position.set(x, H / 2 + 0.2, 0); m.rotation.y = Math.PI / 2; g.add(m); }
+    caja(L, 0.05, 0.05, verde, 0, H + 0.1, D / 2); caja(L, 0.05, 0.05, verde, 0, H + 0.1, -D / 2); caja(L, 0.05, 0.05, verde, 0, 0.2, D / 2);
+    // rótulos al fondo, de cara a la calle
+    [["PAPEL Y", "CARTÓN", "#c58a3a"], ["ORDINARIOS", "", "#4a5560"], ["VIDRIO", "", "#3f7d5b"]].forEach(([t1, t2, color], k) => {
+      const c = document.createElement("canvas"); c.width = 128; c.height = 160;
+      const x = c.getContext("2d"); x.fillStyle = "#f4f2ea"; x.fillRect(0, 0, 128, 160); x.fillStyle = color; x.fillRect(0, 0, 128, 44);
+      x.fillStyle = "#fff"; x.font = "700 17px Arial, sans-serif"; x.textAlign = "center"; x.fillText(t1, 64, t2 ? 20 : 29); if (t2) x.fillText(t2, 64, 38);
+      for (let i = 0; i < 3; i++) { x.fillStyle = color; x.beginPath(); x.arc(30 + i * 34, 90 + (i % 2) * 26, 13, 0, 7); x.fill(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const r = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshBasicMaterial({ map: t }));
+      r.position.set(-1.45 + k * 1.45, 1.55, -D / 2 + 0.06); g.add(r);
+    });
+    // bolsas negras y cajas adentro
+    let semilla = 7; const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280);
+    for (let i = 0; i < 16; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.32 + azar() * 0.12, 8, 6), negro);
+      b.scale.set(1, 0.8 + azar() * 0.3, 1); b.position.set(-L / 2 + 0.4 + azar() * (L - 0.8), 0.35 + (i > 9 ? 0.45 : 0), -D / 2 + 0.4 + azar() * (D - 0.8)); g.add(b);
+    }
+    for (let i = 0; i < 4; i++) caja(0.5, 0.35, 0.4, carton, -L / 2 + 0.6 + i * 1.1 + azar() * 0.3, 0.3, D / 2 - 0.35 - azar() * 0.2).rotation.y = azar();
+    // techo arqueado de lámina ondulada, con aleros y la capota cerrada en la punta derecha
+    const R = D / 2 + 0.3, arco = new THREE.CylinderGeometry(R, R, L + 0.5, 28, 1, true, -Math.PI / 2, Math.PI);
+    const lam = mate(0x3c7a68, { roughness: 0.55, metalness: 0.3, side: THREE.DoubleSide });
+    const techo = new THREE.Mesh(arco, lam); techo.rotation.z = Math.PI / 2; techo.scale.set(0.45, 1, 1); techo.position.set(0, H + 0.12, 0); g.add(techo);
+    for (let k = 0; k <= 18; k++) {                                                              // ondas
+      const o = new THREE.Mesh(new THREE.TorusGeometry(R, 0.035, 4, 20, Math.PI), lam);
+      o.rotation.y = Math.PI / 2; o.scale.set(1, 0.45, 1); o.position.set(-(L + 0.5) / 2 + ((L + 0.5) * k) / 18, H + 0.12, 0); g.add(o);
+    }
+    const tapa = new THREE.Mesh(new THREE.CircleGeometry(R, 20, 0, Math.PI), lam);
+    tapa.rotation.y = Math.PI / 2; tapa.scale.set(1, 0.45, 1); tapa.position.set((L + 0.5) / 2, H + 0.12, 0); g.add(tapa);
+    const capota = new THREE.Mesh(new THREE.SphereGeometry(R, 16, 8, 0, Math.PI, 0, Math.PI / 2), lam);
+    capota.rotation.y = Math.PI; capota.scale.set(0.35, 0.45, 1); capota.position.set((L + 0.5) / 2, H + 0.12, 0); g.add(capota);
+    // bolardo de luz en el zacate y dos conos
+    caja(0.3, 0.12, 0.3, concreto, L / 2 + 0.9, 0.06, D / 2 + 0.6);
+    const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.85, 12), negro); bol.position.set(L / 2 + 0.9, 0.55, D / 2 + 0.6); g.add(bol);
+    const luz = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.12, 12), mate(0xf2f0e2, { emissive: 0x6d6a55 })); luz.position.set(L / 2 + 0.9, 0.85, D / 2 + 0.6); g.add(luz);
+    const naranja = mate(0xe8542a, { roughness: 0.6 }), blanco_ = mate(0xf2f2f0);
+    for (const [x, z] of [[L / 2 - 0.9, D / 2 + 0.8], [L / 2 - 0.2, D / 2 + 1.1]]) {
+      caja(0.34, 0.03, 0.34, negro, x, 0.115, z);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 12), naranja); c.position.set(x, 0.44, z); g.add(c);
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.12, 12), blanco_); f.position.set(x, 0.47, z); g.add(f);
+    }
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = !liviano && !o.material.transparent; o.receiveShadow = true; } });
+    g.position.set(p[0], 0, p[1]); g.rotation.y = giro; registrar(g, null);
+  }
   // parqueo de bicicletas (anotaciones y foto): losa de adoquín rojizo con tubos en U de acero inoxidable en fila
   function bicicletas({ p, largo, ancho, giro = 0, n = 5 }) {
     const g = new THREE.Group();
@@ -3724,7 +3787,7 @@ if (datos.campus.parqueo) {
   for (const el of datos.campus.elementos || []) {
     const hacer = { muro, pasillo, caseta, parqueo, bancas, escalera, rampa, descanso, mesas, explanada, alcantarilla, jardin, pluma, comedor, tanque, muro_ucr: muroUcr, porton_gris: portonGris,
       acera, cebra, porton_peatonal: portonPeatonal, puente_peatonal: puentePeatonal, arbol_grande: arbolGrande,
-      ruedas_tren: ruedasTren, congos, carport, pasarela, bicicletas, rampa_doble: rampaDoble, punto_verde: puntoVerde, motos, pollitos, busto, entrada_registro: entradaRegistro, losa, muro_piedra: muroPiedra }[el.tipo];
+      ruedas_tren: ruedasTren, congos, carport, pasarela, bicicletas, rampa_doble: rampaDoble, punto_verde: puntoVerde, motos, reciclaje, pollitos, busto, entrada_registro: entradaRegistro, losa, muro_piedra: muroPiedra }[el.tipo];
     if (hacer) hacer(el);
     else if (el.tipo === "porton") {   // acceso cerrado con portón (sin faroles)
       const g = portonVerde(false, el.hoja || 4.2); g.position.set(el.p[0], 0, el.p[1]); g.rotation.y = el.giro; escena.add(g);

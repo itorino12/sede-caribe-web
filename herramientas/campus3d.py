@@ -578,7 +578,7 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
     elem = []
     M = lambda pts: [a_metros(float(x), float(y)) for x, y in pts]
 
-    def pasillo(pts, id_=None, ancho=2.6, techo=True, cruces=(), subida=0.0, cima=None, limpiar=None, cortar_en_calle=True, baranda=True, rasante_recta=False):
+    def pasillo(pts, id_=None, ancho=2.6, techo=True, cruces=(), subida=0.0, cima=None, limpiar=None, cortar_en_calle=True, baranda=True, rasante_recta=False, sin_baranda_tras_calle=False):
         pts = suavizar(pts)
         largo_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.array(pts), axis=0).T))])
         # sube parejo hasta el punto «cima» (o hasta el final) y de ahí sigue plano
@@ -587,7 +587,9 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
         cv2.polylines(despejar if limpiar is None else limpiar, [np.array(pts, np.int32)], False, 1, 34)
         en_calle = [bool(calles[int(y), int(x)]) and cortar_en_calle for x, y in pts]   # donde cruza una calle no lleva losa, columnas ni techo
         elem.append({"tipo": "pasillo", "id": id_, "puntos": M(pts), "ancho": ancho, "techo": techo, "en_calle": en_calle, "alturas": alturas,
-                     "cruces": [M([c])[0] for c in cruces], **({} if baranda else {"baranda": False}), **({"rasante_recta": rasante_recta} if rasante_recta else {})})
+                     "cruces": [M([c])[0] for c in cruces], **({} if baranda else {"baranda": False}), **({"rasante_recta": rasante_recta} if rasante_recta else {}),
+                     # baranda solo hasta donde cruza la calle (los tramos de después no tienen)
+                     **({"baranda_hasta": en_calle.index(True)} if sin_baranda_tras_calle and True in en_calle else {})})
         return pts
 
     def caja(id_, tipo, p, giro, largo, ancho, limpiar=None, **extra):
@@ -998,6 +1000,9 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
     # (fotos y anotaciones) parqueo de motos en el asfalto, pegado al pasillo 7 frente a Docencia, de frente al pasillo
     # (fotos, nov. 2026) entre el corredor de Docencia y el baño, el pasillo de cerámica va con el baño (banos_crema)
     elem.append({"tipo": "motos", "id": None, "p": [-140.6, 28.5], "giro": 0.316, "largo": 8.0, "n": 4})
+    # (fotos y anotaciones, dic. 2026) centro de acopio de reciclaje junto a la calle de entrada, del lado norte, pasando
+    # la quebrada (19): jaula de malla verde con techo arqueado, losa de concreto con cordón amarillo, bolardo y conos
+    elem.append({"tipo": "reciclaje", "id": None, "p": [-68.7, -4.3], "giro": 0.621})
     # (anotaciones y fotos) rampa para personas con discapacidad entre 25 y 26, pegada a la cara norte de 26: sube
     # del suelo al oeste, da la vuelta en un descanso y llega al segundo piso de 26 junto a la pasarela
     elem.append({"tipo": "rampa_doble", "id": None, "x_este": 164.6, "x_oeste": 155.0, "z_pared": -101.9, "hacia": -1,
@@ -1119,7 +1124,8 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
             nx_, ny_ = -nx_, -ny_   # que apunte al sureste
         lado_se, lado_no = (ax_ + 20 * nx_, ay_ + 20 * ny_), (ax_ - 20 * nx_, ay_ - 20 * ny_)
         norte27 = junto_calle([(860, 1515), (790, 1545), (720, 1570), (655, 1593), (610, 1610), (582, 1628)], 9, calles)
-        pasillo([tramo26[-1], lado_se, lado_no] + norte27 + [marco(2, -100, 47)], 27)
+        # (anotaciones, dic. 2026) del cruce hacia Docencia el pasillo no tiene baranda
+        pasillo([tramo26[-1], lado_se, lado_no] + norte27 + [marco(2, -100, 47)], 27, sin_baranda_tras_calle=True)
 
     # --- puente peatonal sobre la ruta 32 (32)
     xp = ensanchar(PUENTE_PEATONAL_X)
@@ -1368,6 +1374,21 @@ def main(pdf, sat=None):
         if x < 114: return 4.0
         return 4.0 * (124 - x) / 10
     cauce_m = np.array([(x, z + corrimiento_(x)) for x, z in cauce_m])
+    # (anotaciones, dic. 2026) la quebrada y su paso bajo la calle de entrada (19) van unos metros más al suroeste, a lo
+    # largo de la calle: 5 m en el cruce (y hasta 6 m aguas arriba); se empareja sin quiebre aguas arriba y aguas abajo.
+    # La alcantarilla y el cruce del pasillo salen solos del nuevo trazado (lugares_nuevos)
+    k_ = int(np.argmin(np.hypot(*(cauce_m - np.asarray(relieve.CRUCE_ENTRADA[1], float)).T)))
+    s_ = np.r_[0, np.cumsum(np.hypot(*np.diff(cauce_m, axis=0).T))]
+    s_ = s_ - s_[k_]   # negativo aguas arriba
+    def corrida19_(d):
+        if d < -34 or d > 24: return 0.0
+        if d < -14: return 6.0 * (d + 34) / 20 * (1 - 0.5 * (1 - (d + 34) / 20))   # entra suave
+        if d < 0: return 6.0 - 1.0 * (d + 14) / 14
+        if d < 6: return 5.0
+        f_ = (24 - d) / 18
+        return 5.0 * f_ * f_ * (3 - 2 * f_)
+    DIR19 = np.array([-0.813, 0.582])   # hacia el suroeste, a lo largo de la calle
+    cauce_m = np.array([q + DIR19 * corrida19_(d) for q, d in zip(cauce_m, s_)])
     suave = np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in cauce_m], np.float32)
     cv2.polylines(quebrada, [np.round(suave).astype(np.int32)], False, 255, 13)
     lejos_carretera = cv2.distanceTransform((carretera == 0).astype(np.uint8), cv2.DIST_L2, 5)
