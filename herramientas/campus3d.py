@@ -1434,6 +1434,14 @@ def main(pdf, sat=None):
     arranque_ = np.zeros_like(calles)
     cv2.fillPoly(arranque_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in [(-138.11, 52.21), (-136.91, 53.69), (-131.08, 48.97), (-132.28, 47.49)]], np.int32)], 255)
     pintar(arranque_, (80, 84, 90))
+    # (anotaciones, dic. 2026) a los lados de la escalera, desde su escalón de arriba, el talud es zacate: el asfalto y su
+    # borde claro bajando la pendiente parecían calle que sobresalía sobre los escalones
+    lados_esc_ = np.zeros_like(calles)
+    cv2.fillPoly(lados_esc_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in [(-134.29, 51.76), (-132.12, 54.44), (-127.45, 50.66), (-129.63, 47.98)]], np.int32)], 255)
+    pintar(lados_esc_, (151, 196, 122))
+    arranque2_ = np.zeros_like(calles)
+    cv2.fillPoly(arranque2_, [np.array([(x / ESCALA + ORIGEN[0], z / ESCALA + ORIGEN[1]) for x, z in [(-135.14, 50.71), (-134.29, 51.76), (-129.63, 47.98), (-130.48, 46.93)]], np.int32)], 255)
+    pintar(arranque2_, (80, 84, 90))
     # sombra suave bajo cada edificio (contacto con el suelo)
     sombra = np.zeros((y1 - y0, x1 - x0), np.uint8)
     for e in EDIFICIOS:
