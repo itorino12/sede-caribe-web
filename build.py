@@ -384,7 +384,12 @@ def preparar(sitio, d):
         # «cifras-<id>»: datos destacados opcionales; el documento los ubica con un párrafo que diga solo [[cifras]]
         html = md(leer_pagina(u.get("documento")))
         antes, _, despues = html.partition("<p>[[cifras]]</p>")
-        unidades.append({**u, "html": antes, "html_despues": despues, "extensiones": ext, "fotos": fotos_de(u, "unidades"),
+        # oferta del periodo: afiches y cursos (src/data/oferta-educacion-continua.json); el video, en videos.json
+        oferta = leer_tabla(f"oferta-{u['id']}")[0] or None
+        if oferta:
+            afiches = [{**f, "alt": a["alt"]} for a in oferta["afiches"] if (f := imagen(a["archivo"]))]
+            oferta = {**oferta, "afiches": afiches, "video": (medios_de(f"oferta-{u['id']}") or {}).get("video")}
+        unidades.append({**u, "oferta": oferta, "html": antes, "html_despues": despues, "extensiones": ext, "fotos": fotos_de(u, "unidades"),
                          "cifras": leer_tabla(f"cifras-{u['id']}")[0]})
 
     proyectos = []

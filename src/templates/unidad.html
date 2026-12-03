@@ -1,10 +1,36 @@
 {% extends "base.html" %}
-{% from "_macros.html" import encabezado, contacto, evento, mosaico, bloque, redes_sociales with context %}
+{% from "_macros.html" import encabezado, contacto, evento, mosaico, galeria, bloque, redes_sociales with context %}
 {% block contenido %}
 {% set padre = ("Docencia", "unidades/docencia.html") if u.id in ["auditorio", "laboratorios"] else ("Vida Estudiantil", "unidades/vida-estudiantil.html") if u.grupo == "Vida estudiantil" or u.id in ["residencias", "gimnasio", "piscina"] else ("La Sede", "la-sede.html#coordinaciones") if u.grupo in ["Coordinaciones", "Gobierno", "Recintos"] else ("Campus y servicios", "la-sede.html#servicios") %}
 {{ encabezado(u.nombre, [padre], raiz, u.resumen) }}
 <div class="ancho pagina pagina--con-ficha">
   <div>
+  {% if u.oferta %}{% set o = u.oferta %}
+  <section class="oferta" aria-labelledby="oferta-titulo">
+    <h2 id="oferta-titulo">{{ o.titulo }}</h2>
+    <p>{{ o.intro }}</p>
+    <p class="oferta__acciones"><a class="boton" href="{{ o.prematricula }}">Llenar la prematrícula</a> <a class="boton boton--secundario" href="{{ o.whatsapp }}">WhatsApp {{ o.whatsapp_numero }}</a></p>
+    {% if o.video %}{% set v = o.video %}
+    <figure class="oferta__video">
+      <video controls preload="none" playsinline{% if v.poster %} poster="{{ raiz }}{{ v.poster }}"{% endif %} aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ v.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ v.src }}">Descargar el video</a>.</video>
+      <figcaption>{{ v.descripcion }}</figcaption>
+    </figure>
+    {% endif %}
+    {{ galeria(o.afiches, raiz, "Afiches de la oferta de cursos", "carrusel--afiches") }}
+    <dl class="oferta__datos">{% for d in o.datos %}<div><dt>{{ d[0] }}</dt><dd>{{ d[1] }}</dd></div>{% endfor %}</dl>
+    <p>{{ o.nota }}</p>
+    <p class="oferta__acciones"><a class="boton" href="{{ o.prematricula }}">Llenar la prematrícula</a> <a class="boton boton--secundario" href="{{ o.whatsapp }}">WhatsApp {{ o.whatsapp_numero }}</a></p>
+    <div class="oferta__grupos">
+      {% for g in o.grupos %}
+      <div class="oferta__grupo">
+        <h3>{{ g.titulo }}</h3>
+        <p class="oferta__lugar">{{ g.lugar }}</p>
+        <ul>{% for c in g.cursos %}<li><strong>{{ c.nombre }}</strong><span>{{ c.horario }}</span></li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   {{ mosaico(u.fotos, raiz, "Fotos de " ~ u.nombre) }}
   <div class="prosa{% if u.id == "vida-estudiantil" %} prosa--ancha{% endif %}">
     {{ u.html|safe }}

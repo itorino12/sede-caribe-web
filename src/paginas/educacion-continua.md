@@ -33,7 +33,7 @@ Llegan de los seis cantones de la provincia: poco más de la mitad de Limón, ca
 
 ## Catálogo de cursos
 
-Educación Continua cuenta con un catálogo de más de cincuenta cursos. En cada periodo se abre una parte de ellos, según la prematrícula; los del periodo se anuncian en la [agenda](../agenda.html).
+Educación Continua cuenta con un catálogo de más de cincuenta cursos. En cada periodo se abre una parte de ellos, según la prematrícula; los del periodo aparecen al inicio de esta página.
 
 ### Idiomas
 
@@ -70,10 +70,10 @@ Creación de cartas y menús, operaciones básicas y servicios en restaurantes, 
 
 ## Cómo matricularse
 
-1. Revise los cursos del periodo en la [agenda](../agenda.html) o llame al 2511-7330. En 2026 hubo cuatro periodos: enero-febrero, abril-mayo, junio-julio y octubre-noviembre.
-2. Llene la prematrícula. Un curso se abre cuando reúne el cupo necesario.
+1. Revise los cursos del periodo al inicio de esta página o llame al 2511-7330. En 2026 hubo cuatro periodos: enero-febrero, abril-mayo, junio-julio y octubre-noviembre.
+2. Llene la [prematrícula](https://forms.gle/yT7dvQMJjqZtW3y69). Un curso se abre cuando reúne el cupo necesario.
 3. Pague por SINPE Móvil o por transferencia a la Fundación UCR, con los datos que se indican en el anuncio del periodo.
-4. Envíe el comprobante y una copia de la cédula, por ambos lados, al WhatsApp 8776-8902 o al correo [cursoscortos.sedecaribe@ucr.ac.cr](mailto:cursoscortos.sedecaribe@ucr.ac.cr).
+4. Envíe el comprobante y una copia de la cédula, por ambos lados, al [WhatsApp 8776-8902](https://wa.me/50687768902) o al correo [cursoscortos.sedecaribe@ucr.ac.cr](mailto:cursoscortos.sedecaribe@ucr.ac.cr).
 
 ## Para instituciones y empresas
 

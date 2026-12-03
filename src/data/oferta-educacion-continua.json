@@ -1,0 +1,158 @@
+{
+ "titulo": "Nueva temporada de cursos 2027",
+ "intro": "Las lecciones inician la semana del 11 de enero de 2027. Vea el video, deslice los afiches o toque uno para verlo en grande.",
+ "datos": [
+  [
+   "Matrícula",
+   "Hasta el 8 de enero de 2027"
+  ],
+  [
+   "Inicio de lecciones",
+   "Semana del 11 de enero de 2027"
+  ],
+  [
+   "Duración",
+   "40 horas, 8 semanas"
+  ],
+  [
+   "Inversión",
+   "₡55 000 por curso"
+  ],
+  [
+   "Requisito",
+   "Tener al menos 15 años"
+  ],
+  [
+   "Certificado",
+   "De aprovechamiento, al finalizar"
+  ]
+ ],
+ "prematricula": "https://forms.gle/yT7dvQMJjqZtW3y69",
+ "nota": "Después de la prematrícula recibirá los pasos para inscribirse. La apertura de cada curso depende del cupo mínimo. Consultas por correo: cursoscortos.sedecaribe@ucr.ac.cr.",
+ "afiches": [
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/limon-presencial-1.jpg",
+   "alt": "Afiche de cursos Limón presencial (1 de 2): Operador de Computadoras I (Sábados, 8:00 a. m. a 12:00 m); Inglés Básico, módulo I (Viernes, 5:00 a 9:00 p. m); Inducción al razonamiento en el contexto verbal y pensamiento lógico-matemático (Sábados, 8:00 a. m. a 12:00 m)."
+  },
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/limon-presencial-2.jpg",
+   "alt": "Afiche de cursos Limón presencial (2 de 2): Masaje Terapéutico con énfasis integral (Jueves, 8:00 a. m. a 12:00 m); Fotografía con cámara digital (Sábados, 1:00 a 5:00 p. m)."
+  },
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/limon-virtual-1.jpg",
+   "alt": "Afiche de cursos virtuales (1 de 2): Logística Portuaria con énfasis en transporte local (Martes, 5:00 a 9:00 p. m); Inglés Básico, módulo I (Jueves, 1:00 a 5:00 p. m); Inducción al razonamiento en el contexto verbal y pensamiento lógico-matemático (Sábados, 1:00 a 5:00 p. m); Ruso Comunicativo (Sábados, 8:00 a. m. a 12:00 m)."
+  },
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/limon-virtual-2.jpg",
+   "alt": "Afiche de cursos virtuales (2 de 2): Experto en redes sociales con énfasis en creación de contenidos (Miércoles, 5:00 a 9:00 p. m); Design Thinking en acción: del problema a la solución (Martes, 5:00 a 9:00 p. m); Salud Ocupacional con énfasis en higiene industrial y ambiental (Lunes, 5:00 a 9:00 p. m); Portugués Básico, módulo I (Lunes, 5:00 a 9:00 p. m)."
+  },
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/siquirres.jpg",
+   "alt": "Afiche de cursos Siquirres: Inglés Básico, módulo I (Sábados, 1:00 a 5:00 p. m); Inglés Conversacional, módulo II (Sábados, 8:00 a. m. a 12:00 m); Operador de Computadoras I (Viernes, 5:00 a 9:00 p. m)."
+  },
+  {
+   "archivo": "unidades/educacion-continua/oferta-2027/talamanca.jpg",
+   "alt": "Afiche de cursos Talamanca: Inglés Básico, módulo I (Sábados, 1:00 a 5:00 p. m); Operador de Computadoras I (Sábados, 1:00 a 5:00 p. m)."
+  }
+ ],
+ "grupos": [
+  {
+   "titulo": "Limón, presencial",
+   "lugar": "UCR Sede del Caribe",
+   "cursos": [
+    {
+     "nombre": "Operador de Computadoras I",
+     "horario": "Sábados, 8:00 a. m. a 12:00 m."
+    },
+    {
+     "nombre": "Inglés Básico, módulo I",
+     "horario": "Viernes, 5:00 a 9:00 p. m."
+    },
+    {
+     "nombre": "Inducción al razonamiento en el contexto verbal y pensamiento lógico-matemático",
+     "horario": "Sábados, 8:00 a. m. a 12:00 m."
+    },
+    {
+     "nombre": "Masaje Terapéutico con énfasis integral",
+     "horario": "Jueves, 8:00 a. m. a 12:00 m."
+    },
+    {
+     "nombre": "Fotografía con cámara digital",
+     "horario": "Sábados, 1:00 a 5:00 p. m."
+    }
+   ]
+  },
+  {
+   "titulo": "En línea",
+   "lugar": "Modalidad virtual",
+   "cursos": [
+    {
+     "nombre": "Logística Portuaria con énfasis en transporte local",
+     "horario": "Martes, 5:00 a 9:00 p. m."
+    },
+    {
+     "nombre": "Inglés Básico, módulo I",
+     "horario": "Jueves, 1:00 a 5:00 p. m."
+    },
+    {
+     "nombre": "Inducción al razonamiento en el contexto verbal y pensamiento lógico-matemático",
+     "horario": "Sábados, 1:00 a 5:00 p. m."
+    },
+    {
+     "nombre": "Ruso Comunicativo",
+     "horario": "Sábados, 8:00 a. m. a 12:00 m."
+    },
+    {
+     "nombre": "Experto en redes sociales con énfasis en creación de contenidos",
+     "horario": "Miércoles, 5:00 a 9:00 p. m."
+    },
+    {
+     "nombre": "Design Thinking en acción: del problema a la solución",
+     "horario": "Martes, 5:00 a 9:00 p. m."
+    },
+    {
+     "nombre": "Salud Ocupacional con énfasis en higiene industrial y ambiental",
+     "horario": "Lunes, 5:00 a 9:00 p. m."
+    },
+    {
+     "nombre": "Portugués Básico, módulo I",
+     "horario": "Lunes, 5:00 a 9:00 p. m."
+    }
+   ]
+  },
+  {
+   "titulo": "Siquirres, presencial",
+   "lugar": "Recinto de Siquirres, UCR",
+   "cursos": [
+    {
+     "nombre": "Inglés Básico, módulo I",
+     "horario": "Sábados, 1:00 a 5:00 p. m."
+    },
+    {
+     "nombre": "Inglés Conversacional, módulo II",
+     "horario": "Sábados, 8:00 a. m. a 12:00 m."
+    },
+    {
+     "nombre": "Operador de Computadoras I",
+     "horario": "Viernes, 5:00 a 9:00 p. m."
+    }
+   ]
+  },
+  {
+   "titulo": "Talamanca, presencial",
+   "lugar": "Casa de la Cultura, Cahuita",
+   "cursos": [
+    {
+     "nombre": "Inglés Básico, módulo I",
+     "horario": "Sábados, 1:00 a 5:00 p. m."
+    },
+    {
+     "nombre": "Operador de Computadoras I",
+     "horario": "Sábados, 1:00 a 5:00 p. m."
+    }
+   ]
+  }
+ ],
+ "whatsapp": "https://wa.me/50687768902",
+ "whatsapp_numero": "8776-8902"
+}
