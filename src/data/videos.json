@@ -18,8 +18,9 @@
   "descripcion": "Video de la primera promoción de Ingeniería en Procesos de Manufactura: de los materiales a los productos, y la invitación al concurso de carrera del 7, 8 y 9 de diciembre."
  },
  "oferta-educacion-continua": {
-   "archivo": "educacion-continua-2027.mp4",
-   "poster": "educacion-continua-2027-video.jpg",
+   "archivo": "educacion-continua-2027-horizontal.mp4",
+   "poster": "educacion-continua-2027-video-horizontal.jpg",
+   "vertical": {"archivo": "educacion-continua-2027-vertical.mp4", "poster": "educacion-continua-2027-video-vertical.jpg"},
    "descripcion": "«Regálese un curso e invierta en usted»: video animado de la temporada 2027 (1 min 18 s, narración con voz generada por inteligencia artificial)."
  }
 }

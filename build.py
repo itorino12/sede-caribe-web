@@ -203,6 +203,10 @@ def medios_de(clave):
     if m.get("archivo") and (SRC / "assets" / "video" / m["archivo"]).exists():
         poster = imagen(m.get("poster"))
         salida["video"] = {"src": f"assets/video/{m['archivo']}", "poster": poster[1280] if poster else "", "descripcion": m.get("descripcion", "")}
+        v = m.get("vertical")   # versión 9:16 opcional, para pantallas angostas
+        if v and (SRC / "assets" / "video" / v["archivo"]).exists():
+            p = imagen(v.get("poster"))
+            salida["video"]["vertical"] = {"src": f"assets/video/{v['archivo']}", "poster": p[1280] if p else ""}
     if m.get("afiche"):
         f = imagen(m["afiche"])
         if f:

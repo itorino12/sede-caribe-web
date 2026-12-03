@@ -947,6 +947,11 @@ html.sin-desplazar, html.sin-desplazar body { overflow: hidden; }
 .oferta__video { margin: 0 0 24px; }
 .oferta__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
 .oferta__video figcaption { font-size: var(--t-sm); margin-top: 6px; }
+.oferta__video .oferta__video-v { display: none; }
+@media (max-width: 700px) {
+  .oferta__video--doble .oferta__video-h { display: none; }
+  .oferta__video--doble .oferta__video-v { display: block; aspect-ratio: 9 / 16; max-width: 400px; margin: 0 auto; }
+}
 .oferta__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 .oferta__datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 20px; }
 .oferta__datos div { background: var(--niebla); border-radius: 8px; padding: 10px 12px; }

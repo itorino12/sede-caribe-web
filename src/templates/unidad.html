@@ -11,8 +11,10 @@
     <p>{{ o.intro }}</p>
     <p class="oferta__acciones"><a class="boton" href="{{ o.prematricula }}">Llenar la prematrícula</a> <a class="boton boton--secundario" href="{{ o.whatsapp }}">WhatsApp {{ o.whatsapp_numero }}</a></p>
     {% if o.video %}{% set v = o.video %}
-    <figure class="oferta__video">
-      <video controls preload="none" playsinline{% if v.poster %} poster="{{ raiz }}{{ v.poster }}"{% endif %} aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ v.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ v.src }}">Descargar el video</a>.</video>
+    <figure class="oferta__video{% if v.vertical %} oferta__video--doble{% endif %}">
+      {% for x, clase in [(v, "h"), (v.vertical, "v")] if x %}
+      <video class="oferta__video-{{ clase }}" controls preload="none" playsinline{% if x.poster %} poster="{{ raiz }}{{ x.poster }}"{% endif %} aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ x.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ x.src }}">Descargar el video</a>.</video>
+      {% endfor %}
       <figcaption>{{ v.descripcion }}</figcaption>
     </figure>
     {% endif %}
