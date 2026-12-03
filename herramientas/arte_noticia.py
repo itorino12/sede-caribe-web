@@ -3,7 +3,7 @@
 
 Uso: python3 herramientas/arte_noticia.py herramientas/fuentes/noticias/<id>.json
 El JSON lleva: salida (ruta bajo src/assets/fotos/), antetitulo, titulo (líneas), recuadros [[etiqueta, texto]],
-pie, recinto (opcional) y motivo (opcional: «manufactura»).
+pie, recinto (opcional) y motivo (opcional: «manufactura» o «regalo»).
 Todo lo importante queda dentro de la franja 16:10 central, porque el carrusel de la portada recorta arriba y abajo.
 """
 import json, math, sys
@@ -77,7 +77,25 @@ def motivo_manufactura(d, x0, y0, s):
     d.line([P(246, 236), P(260, 256), P(254, 270)], fill=linea, width=6 * E, joint="curve")
 
 
-MOTIVOS = {"manufactura": motivo_manufactura}
+def motivo_regalo(d, x0, y0, s):
+    """Caja de regalo con cinta dorada y destellos (Educación Continua, temporada de diciembre)."""
+    oro, caja, borde = (240, 190, 70, 255), (0, 120, 205, 255), (255, 255, 255, 235)
+
+    def R(a, b, c, e):
+        return [((x0 + a * s) * E, (y0 + b * s) * E), ((x0 + c * s) * E, (y0 + e * s) * E)]
+
+    d.rounded_rectangle(R(90, 175, 310, 350), radius=12 * E, fill=caja, outline=borde, width=5 * E)
+    d.rounded_rectangle(R(72, 135, 328, 185), radius=10 * E, fill=caja, outline=borde, width=5 * E)
+    d.rectangle(R(182, 135, 218, 350), fill=oro)
+    d.ellipse(R(120, 72, 200, 138), outline=oro, width=14 * E)
+    d.ellipse(R(200, 72, 280, 138), outline=oro, width=14 * E)
+    for x, y, r in ((55, 70, 14), (345, 95, 10), (58, 260, 9), (352, 250, 13), (200, 38, 9)):
+        d.polygon([((x0 + px * s) * E, (y0 + py * s) * E) for px, py in
+                   ((x, y - r), (x + r / 4, y - r / 4), (x + r, y), (x + r / 4, y + r / 4),
+                    (x, y + r), (x - r / 4, y + r / 4), (x - r, y), (x - r / 4, y - r / 4))], fill=oro)
+
+
+MOTIVOS = {"manufactura": motivo_manufactura, "regalo": motivo_regalo}
 
 
 def armar(cfg):

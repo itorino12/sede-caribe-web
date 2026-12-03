@@ -19,8 +19,10 @@
   <div class="ancho articulo__cuerpo">
     <div class="prosa">{{ n.html|safe }}</div>
     {% if n.medios and n.medios.video %}{% set v = n.medios.video %}
-    <div class="medios medios--ancho"><figure class="medios__item">
-      <video controls preload="none" playsinline poster="{{ raiz }}{{ v.poster }}" aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ v.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ v.src }}">Descargar el video</a>.</video>
+    <div class="medios medios--ancho"><figure class="medios__item{% if v.vertical %} oferta__video oferta__video--doble{% endif %}">
+      {% for x, clase in [(v, "h"), (v.vertical, "v")] if x %}
+      <video class="oferta__video-{{ clase }}" controls preload="none" playsinline poster="{{ raiz }}{{ x.poster }}" aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ x.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ x.src }}">Descargar el video</a>.</video>
+      {% endfor %}
       <figcaption>{{ v.descripcion }}</figcaption>
     </figure></div>
     {% endif %}

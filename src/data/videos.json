@@ -22,5 +22,14 @@
    "poster": "educacion-continua-2027-video-horizontal.jpg",
    "vertical": {"archivo": "educacion-continua-2027-vertical.mp4", "poster": "educacion-continua-2027-video-vertical.jpg"},
    "descripcion": "«Regálese un curso e invierta en usted»: video animado de la temporada 2027 (1 min 18 s, narración con voz generada por inteligencia artificial)."
+ },
+ "noticia-educacion-continua-2027": {
+   "archivo": "educacion-continua-2027-horizontal.mp4",
+   "poster": "educacion-continua-2027-video-horizontal.jpg",
+   "vertical": {
+     "archivo": "educacion-continua-2027-vertical.mp4",
+     "poster": "educacion-continua-2027-video-vertical.jpg"
+   },
+   "descripcion": "«Regálese un curso e invierta en usted»: video animado de la temporada 2027 (1 min 18 s, narración con voz generada por inteligencia artificial)."
  }
 }
