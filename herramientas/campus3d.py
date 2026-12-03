@@ -1408,18 +1408,35 @@ def main(pdf, sat=None):
     pc_, gc_ = np.array(alc19_["p"]), alc19_["giro"]
     ux_ = np.array([math.cos(gc_), -math.sin(gc_)]); uz_ = np.array([math.sin(gc_), math.cos(gc_)])   # ejes locales
     pas7_ = np.array([q for e in elementos if e["tipo"] == "pasillo" for q in e["puntos"]])
+    # barandas de la calle sobre la quebrada: siguen el borde real del asfalto (la calle va en curva). En cada orilla,
+    # desde donde llega el paso rayado (1,8 m más allá) y 7,5 m alejándose del pasillo
+    def borde19_(z, lado):
+        c_ = pc_ + uz_ * z
+        for d in np.arange(1.0, 9.0, 0.05):
+            q_ = c_ + ux_ * lado * d
+            x_, y_ = int(round(q_[0] / ESCALA + ORIGEN[0])), int(round(q_[1] / ESCALA + ORIGEN[1]))
+            if not calles[y_, x_]: return q_ + ux_ * lado * 0.12
+        return c_ + ux_ * lado * (alc19_["ancho"] / 2 + 0.15)
+    barandas_ = []
+    for lado_ in (-1, 1):
+        e_ = next(q for q in alc19_["extremos"] if np.sign((np.array(q) - pc_) @ ux_) == lado_)
+        zp_ = float((np.array(e_) - pc_) @ uz_); z0_ = zp_ + lado_ * 1.8
+        pts_ = np.array([borde19_(z0_ + lado_ * t, lado_) for t in np.arange(0, 7.51, 0.75)])
+        for _ in range(5): pts_[1:-1] = (pts_[:-2] + 2 * pts_[1:-1] + pts_[2:]) / 4    # suave, sin dientes del píxel
+        barandas_.append([[round(float(x), 2), round(float(z), 2)] for x, z in pts_])
+    alc19_["barandas"] = barandas_
     kc_ = int(np.argmin(np.hypot(*(cauce_m - pc_).T)))
-    matas_, tipos_ = [], ["abanico", "hojas", "abanico", "helecho"]
+    matas_, tipos_ = [], ["abanico", "hojas", "arbusto", "helecho", "abanico", "arbusto"]
     for k in range(max(1, kc_ - 30), min(len(cauce_m) - 1, kc_ + 30)):
         c_ = cauce_m[k]; t_ = cauce_m[k + 1] - cauce_m[k - 1]; t_ = t_ / (np.hypot(*t_) or 1); n_ = np.array([-t_[1], t_[0]])
         if np.hypot(*(c_ - pc_)) > 13: continue
-        for lado_ in (-1, 1):
-            q_ = c_ + n_ * lado_ * (3.6 + ((k * 7 + lado_) % 5) * 0.35)
+        for lado_, d_ in ((-1, 3.6), (1, 3.6), (-1, 5.6), (1, 5.6)):   # dos franjas de matas en cada orilla
+            q_ = c_ + n_ * lado_ * (d_ + ((k * 7 + lado_) % 5) * 0.3)
             if abs((q_ - pc_) @ ux_) < alc19_["ancho"] / 2 + 1.0: continue          # sobre la calle o la baranda
-            if np.min(np.hypot(*(pas7_ - q_).T)) < 2.6: continue                   # junto a un pasillo
+            if np.min(np.hypot(*(pas7_ - q_).T)) < 3.3: continue                   # junto a un pasillo
             if np.min(np.hypot(*(cauce_m - q_).T)) < 3.3: continue                 # dentro del cauce
-            if any(np.hypot(*(q_ - np.array(m[:2]))) < 1.7 for m in matas_): continue
-            matas_.append([round(float(q_[0]), 2), round(float(q_[1]), 2), tipos_[(k + (lado_ > 0)) % 4]])
+            if any(np.hypot(*(q_ - np.array(m[:2]))) < 1.4 for m in matas_): continue
+            matas_.append([round(float(q_[0]), 2), round(float(q_[1]), 2), tipos_[(k + (lado_ > 0) + int(d_)) % len(tipos_)]])
     alc19_["matas"] = matas_
     pintar(extra["claro"], (164, 206, 126))
     pintar(quebrada, (88, 132, 150), borde=(120, 140, 96))
