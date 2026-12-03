@@ -1418,11 +1418,23 @@ def main(pdf, sat=None):
             if not calles[y_, x_]: return q_ + ux_ * lado * 0.12
         return c_ + ux_ * lado * (alc19_["ancho"] / 2 + 0.15)
     barandas_ = []
+    ea_, eb_ = (np.array(q, float) for q in alc19_["extremos"])
+    dp_ = (eb_ - ea_) / np.hypot(*(eb_ - ea_)); np_ = np.array([-dp_[1], dp_[0]]); cp_ = (ea_ + eb_) / 2
+    esquinas_ = [cp_ + dp_ * sa * np.hypot(*(eb_ - ea_)) / 2 + np_ * sb * 1.6 for sa in (-1, 1) for sb in (-1, 1)]
     for lado_ in (-1, 1):
-        e_ = next(q for q in alc19_["extremos"] if np.sign((np.array(q) - pc_) @ ux_) == lado_)
-        zp_ = float((np.array(e_) - pc_) @ uz_); z0_ = zp_ + lado_ * 1.8
-        pts_ = np.array([borde19_(z0_ + lado_ * t, lado_) for t in np.arange(0, 7.51, 0.75)])
-        for _ in range(5): pts_[1:-1] = (pts_[:-2] + 2 * pts_[1:-1] + pts_[2:]) / 4    # suave, sin dientes del píxel
+        # (anotaciones, dic. 2026) la baranda arranca en la esquina del paso rayado de ese lado y se abre en curva
+        # hasta la orilla del asfalto, que sigue hacia afuera de la quebrada
+        esq_ = max((q for q in esquinas_ if np.sign((q - pc_) @ ux_) == lado_), key=lambda q: lado_ * ((q - pc_) @ uz_))
+        z0_ = float((esq_ - pc_) @ uz_)
+        orilla_ = [borde19_(z0_ + lado_ * t, lado_) for t in np.arange(1.2, 9.01, 0.6)]
+        orilla_ = np.array(orilla_)
+        for _ in range(8): orilla_[1:-1] = (orilla_[:-2] + 2 * orilla_[1:-1] + orilla_[2:]) / 4   # sin los dientes del píxel
+        pts_ = np.vstack([[esq_], orilla_])
+        for _ in range(3):   # Chaikin: curva suave, con la esquina del paso fija
+            nue_ = [pts_[0]]
+            for a_, b_ in zip(pts_[:-1], pts_[1:]): nue_ += [0.75 * a_ + 0.25 * b_, 0.25 * a_ + 0.75 * b_]
+            pts_ = np.array(nue_ + [pts_[-1]])
+        pts_ = pts_[::2] if len(pts_) > 40 else pts_
         barandas_.append([[round(float(x), 2), round(float(z), 2)] for x, z in pts_])
     alc19_["barandas"] = barandas_
     kc_ = int(np.argmin(np.hypot(*(cauce_m - pc_).T)))
