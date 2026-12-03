@@ -1447,7 +1447,7 @@ function oeste26(grupo, vol, alto, pisos) {
 
 // Soda (fotos, nov. 2026). Entrada en la cara noroeste, donde llega el pasillo techado: vano abierto con la hoja
 // de metal celeste abierta, adentro el piso claro, la refrigeradora roja y la vitrina; encima el rótulo «SODA UCR
-// CARIBE» en letras doradas sobre la pared blanca y la guirnalda de «FELIZ NAVIDAD»; a la derecha los menús
+// CARIBE» en letras doradas sobre la pared blanca, ramas con lazos rojos a los lados; a la derecha los menús
 // pegados, el rótulo de no fumar y el verde de SALIDA; a la izquierda un estante de metal oxidado. En la cara
 // noreste, hacia el comedor, la puerta de metal celeste con su reja en medio de la pared
 function soda(grupo, vol, alto, { entrada = [-0.63, -0.78], p_entrada = null, puerta = [0.78, -0.63] } = {}) {
@@ -1494,11 +1494,7 @@ function soda(grupo, vol, alto, { entrada = [-0.63, -0.78], p_entrada = null, pu
     x.font = `700 ${h * 0.3}px Arial, sans-serif`; x.fillText("JUST WEIGHT PLACE", w / 2, h * 0.36);
     x.font = `700 ${h * 0.4}px Arial, sans-serif`; x.fillText("SODA UCR CARIBE", w / 2, h * 0.86);
   });
-  // guirnalda: «FELIZ NAVIDAD» en letras rojas y verdes y ramas verdes con lazos rojos a los lados
-  plano(E, W + 1.1, 0.42, 0, 0.16, H + 0.82, (x, w, h) => {
-    x.textAlign = "center"; x.font = `900 ${h * 0.8}px Georgia, serif`;
-    [..."FELIZ NAVIDAD"].forEach((ch, k, arr) => { x.fillStyle = k % 2 ? "#2f7a3a" : "#c0262d"; x.fillText(ch, (w * (k + 0.5)) / arr.length, h * 0.82); });
-  });
+  // guirnalda: ramas verdes con lazos rojos a los lados (sin el letrero de «Feliz Navidad», anotaciones dic. 2026)
   const rama = mat(0x2f5f32, { roughness: 0.95 });
   for (const u of [-W / 2 - 0.3, W / 2 + 0.3]) {
     E.pieza(0.18, H + 0.6, 0.12, rama, u, 0.16, (H + 0.6) / 2 + 0.2);
@@ -2580,9 +2576,11 @@ if (datos.campus.parqueo) {
   // mural de colores (manchas y figuras inventadas: sugiere un mural, no copia ninguno)
   const texturaMural = texturaMuralEd;
   // techo a dos aguas de lámina sobre un tramo (de a hasta b), con caída de y0 a y1
-  function tramoTecho(lista, a, b, y0, y1, ancho) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.12, ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
-    const cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2, nx = Math.cos(ang), nz = -Math.sin(ang);
+  function tramoTecho(lista, a, b, y0, y1, ancho, extA = 0, extB = 0) {
+    // extA/extB: cuánto se alarga el tramo en cada punta para tapar la junta con el vecino en un quiebre
+    const L0 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L0, uz = (b[1] - a[1]) / L0;
+    const L = L0 + 0.12 + extA + extB, ang = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    const cx = (a[0] + b[0]) / 2 + (ux * (extB - extA)) / 2, cz = (a[1] + b[1]) / 2 + (uz * (extB - extA)) / 2, nx = Math.cos(ang), nz = -Math.sin(ang);
     const pend = Math.atan2(y1 - y0, L), mitad = ancho / 2 + 0.45, cai = 0.26;
     for (const lado of [-1, 1]) {
       const d = (mitad / 2) * Math.cos(cai);
@@ -2600,9 +2598,20 @@ if (datos.campus.parqueo) {
     puntos.forEach((p, i) => { if (en_calle[i]) franjas.push([]); else (franjas.at(-1) || franjas[franjas.push([]) - 1]).push(p); });
     Object.assign(g.userData, { lineal: true, franjas: franjas.filter((f) => f.length > 1), ancho, rasanteRecta: rasante_recta });   // rasante_recta: id del lugar al que llega a nivel
     const y = (i) => alturas[i] || 0;
+    // en cada quiebre los tramos se alargan lo que pide el ángulo (techo, piso y guía), para que no quede una junta
+    // abierta por fuera de la curva (anotaciones, dic. 2026: junto a la quebrada se veían techos sueltos)
+    const quiebre = (i, mitad) => {
+      if (i <= 0 || i >= puntos.length - 1 || en_calle[i - 1] || en_calle[i + 1]) return 0;
+      const [ax, az] = puntos[i - 1], [px, pz] = puntos[i], [bx, bz] = puntos[i + 1];
+      let d = Math.atan2(bx - px, bz - pz) - Math.atan2(px - ax, pz - az);
+      d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+      return Math.min(2.5, mitad * Math.tan(Math.min(d, 1.3) / 2));
+    };
     for (let i = 0; i < puntos.length - 1; i++) {
       if (en_calle[i] || en_calle[i + 1]) continue;
-      const [ax, az] = puntos[i], [bx, bz] = puntos[i + 1];
+      const [ax0, az0] = puntos[i], [bx0, bz0] = puntos[i + 1], L0 = Math.hypot(bx0 - ax0, bz0 - az0) || 1;
+      const eA = quiebre(i, ancho / 2), eB = quiebre(i + 1, ancho / 2), ux = (bx0 - ax0) / L0, uz = (bz0 - az0) / L0;
+      const ax = ax0 - ux * eA, az = az0 - uz * eA, bx = bx0 + ux * eB, bz = bz0 + uz * eB;
       const L = Math.hypot(bx - ax, bz - az) + 0.12, ang = Math.atan2(bx - ax, bz - az), pend = Math.atan2(y(i + 1) - y(i), L);
       const cx = (ax + bx) / 2, cz = (az + bz) / 2, ym = (y(i) + y(i + 1)) / 2, nx = Math.cos(ang), nz = -Math.sin(ang);
       pisos.push([cx, ym + 0.06, cz, ancho, 0.12, L, ang, -pend]);
@@ -2610,7 +2619,7 @@ if (datos.campus.parqueo) {
       if (ym > 0.25) for (const lado of [-1, 1]) muros.push([cx + nx * lado * (ancho / 2 - 0.1), ym / 2, cz + nz * lado * (ancho / 2 - 0.1), 0.2, ym, L, ang]);
       const lados = !baranda || i >= barandaHasta ? [] : techo ? [1] : [-1, 1];
       for (const lado of lados) barandas.push([cx + nx * lado * (ancho / 2 - 0.08), ym + 0.95, cz + nz * lado * (ancho / 2 - 0.08), 0.06, 0.06, L, ang, -pend]);
-      if (techo) tramoTecho(techos, [ax, az], [bx, bz], y(i), y(i + 1), ancho);
+      if (techo) tramoTecho(techos, [ax0, az0], [bx0, bz0], y(i), y(i + 1), ancho, quiebre(i, ancho / 2 + 0.45), quiebre(i + 1, ancho / 2 + 0.45));
     }
     if (techo) puntos.forEach(([x, z], i) => {
       if (en_calle[i]) return;
@@ -3379,8 +3388,11 @@ if (datos.campus.parqueo) {
     for (const [x, z] of [[-1.2, -ancho / 2 + 2.2], [2.2, -ancho / 2 + 2.6]]) {
       caja_(1.8, 0.05, 0.75, blancaP, x, 1.0, z);
       for (const dx of [-0.75, 0.75]) for (const dz of [-0.33, 0.33]) caja_(0.03, 0.74, 0.03, grisM, x + dx, 0.62, z + dz);
+      // sillas negras con sus cuatro patas, separadas de la mesa (anotaciones, dic. 2026)
       for (const dx of [-0.5, 0.5]) for (const s of [-1, 1]) {
-        caja_(0.42, 0.04, 0.42, negra, x + dx, 0.7, z + s * 0.65); caja_(0.42, 0.45, 0.04, negra, x + dx, 0.95, z + s * 0.86);
+        const zs = z + s * 0.95;
+        caja_(0.42, 0.04, 0.42, negra, x + dx, 0.7, zs); caja_(0.42, 0.45, 0.04, negra, x + dx, 0.95, zs + s * 0.21);
+        for (const px of [-0.18, 0.18]) for (const pz of [-0.18, 0.18]) caja_(0.03, 0.45, 0.03, grisM, x + dx + px, 0.47, zs + pz);
       }
     }
     // toldo en arco de policarbonato con costillas azules, en la punta norte: (anotaciones, nov. 2026) desde la franja

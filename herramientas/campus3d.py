@@ -1002,7 +1002,7 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
     elem.append({"tipo": "motos", "id": None, "p": [-140.6, 28.5], "giro": 0.316, "largo": 8.0, "n": 4})
     # (fotos y anotaciones, dic. 2026) centro de acopio de reciclaje junto a la calle de entrada, del lado norte, pasando
     # la quebrada (19): jaula de malla verde con techo arqueado, losa de concreto con cordón amarillo, bolardo y conos
-    elem.append({"tipo": "reciclaje", "id": None, "p": [-68.7, -4.3], "giro": 0.621})
+    elem.append({"tipo": "reciclaje", "id": None, "p": [-64.6, -7.2], "giro": 0.621})
     # (anotaciones y fotos) rampa para personas con discapacidad entre 25 y 26, pegada a la cara norte de 26: sube
     # del suelo al oeste, da la vuelta en un descanso y llega al segundo piso de 26 junto a la pasarela
     elem.append({"tipo": "rampa_doble", "id": None, "x_este": 164.6, "x_oeste": 155.0, "z_pared": -101.9, "hacia": -1,
