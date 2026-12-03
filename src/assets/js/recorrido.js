@@ -2623,7 +2623,10 @@ if (datos.campus.parqueo) {
     }
     if (techo) puntos.forEach(([x, z], i) => {
       if (en_calle[i]) return;
-      const [ax, az] = puntos[Math.max(i - 1, 0)], [bx, bz] = puntos[Math.min(i + 1, puntos.length - 1)];
+      // la dirección sale de los vecinos fuera de la calle: junto a un cruce, la del tramo que sí lleva techo (si no, las
+      // columnas quedaban torcidas y fuera del techo)
+      const i0 = i > 0 && !en_calle[i - 1] ? i - 1 : i, i1 = i < puntos.length - 1 && !en_calle[i + 1] ? i + 1 : i;
+      const [ax, az] = puntos[i0], [bx, bz] = puntos[i1];
       const L = Math.hypot(bx - ax, bz - az) || 1, nx = (bz - az) / L, nz = -(bx - ax) / L;
       for (const lado of [-1, 1]) {
         columnas.push([x + nx * lado * (ancho / 2), y(i) + 1.37, z + nz * lado * (ancho / 2), 0.16, 2.74, 0.16]);
@@ -3383,18 +3386,6 @@ if (datos.campus.parqueo) {
     };
     for (let k = 0; k < 4; k++) mesaAzul(xF - 0.1, -ancho / 2 + 2.5 + k * 3.4, Math.PI / 2);     // en la franja, junto a la pared
     for (const x of [-1.6, 1.8]) for (let k = 0; k < 3; k++) mesaAzul(x, -ancho / 2 + 6 + k * 3.4);
-    // plegables blancas con sillas negras, en la punta norte
-    const blancaP = mate(0xeeeeea), negra = mate(0x26292c, { roughness: 0.5 });
-    for (const [x, z] of [[-1.2, -ancho / 2 + 2.2], [2.2, -ancho / 2 + 2.6]]) {
-      caja_(1.8, 0.05, 0.75, blancaP, x, 1.0, z);
-      for (const dx of [-0.75, 0.75]) for (const dz of [-0.33, 0.33]) caja_(0.03, 0.74, 0.03, grisM, x + dx, 0.62, z + dz);
-      // sillas negras con sus cuatro patas, separadas de la mesa (anotaciones, dic. 2026)
-      for (const dx of [-0.5, 0.5]) for (const s of [-1, 1]) {
-        const zs = z + s * 0.95;
-        caja_(0.42, 0.04, 0.42, negra, x + dx, 0.7, zs); caja_(0.42, 0.45, 0.04, negra, x + dx, 0.95, zs + s * 0.21);
-        for (const px of [-0.18, 0.18]) for (const pz of [-0.18, 0.18]) caja_(0.03, 0.45, 0.03, grisM, x + dx + px, 0.47, zs + pz);
-      }
-    }
     // toldo en arco de policarbonato con costillas azules, en la punta norte: (anotaciones, nov. 2026) desde la franja
     // junto a la soda hasta la otra esquina del comedor, con el piso debajo
     const zA = -ancho / 2 - 0.2, largoA = 3.2, R0 = Math.max(1.6, ancF / 2 + 0.3);
@@ -3406,7 +3397,21 @@ if (datos.campus.parqueo) {
       const c = new THREE.Mesh(new THREE.TorusGeometry(R, 0.04, 5, 36, Math.PI), azulColumna);
       c.position.set(xC, alto - 0.4, zA - (largoA * k) / 3); c.scale.set(1, sube, 1); g.add(c);
     }
-    for (const x of [xa, xC, xb]) caja_(0.12, alto - 0.4, 0.12, azulColumna, x, (alto - 0.4) / 2, zA - largoA);
+    for (const x of [xa, xb]) caja_(0.12, alto - 0.4, 0.12, azulColumna, x, (alto - 0.4) / 2, zA - largoA);   // sin la del medio (anotaciones, dic. 2026)
+    // plegables blancas con sillas negras (anotaciones, dic. 2026): en el piso bajo el toldo, en fila a lo largo
+    const blancaP = mate(0xeeeeea), negra = mate(0x26292c, { roughness: 0.5 });
+    for (const x of [xC - 1.3, xC + 1.3]) {
+      const z = zA - largoA / 2;
+      caja_(1.8, 0.05, 0.75, blancaP, x, 1.0, z);
+      for (const dx of [-0.75, 0.75]) for (const dz of [-0.33, 0.33]) caja_(0.03, 0.74, 0.03, grisM, x + dx, 0.62, z + dz);
+      // sillas negras con sus cuatro patas, separadas de la mesa
+      for (const dx of [-0.5, 0.5]) for (const s of [-1, 1]) {
+        const zs = z + s * 0.95;
+        caja_(0.42, 0.04, 0.42, negra, x + dx, 0.7, zs); caja_(0.42, 0.45, 0.04, negra, x + dx, 0.95, zs + s * 0.21);
+        for (const px of [-0.18, 0.18]) for (const pz of [-0.18, 0.18]) caja_(0.03, 0.45, 0.03, grisM, x + dx + px, 0.47, zs + pz);
+      }
+    }
+
     caja_(xb - xa + 0.4, 0.25, largoA, concretoClaro, xC, 0.12, zA - largoA / 2);   // piso bajo el toldo
     [0x2f62c4, 0x2a2d30, 0x2a2d30].forEach((col, k) => caja_(0.5, 0.85, 0.5, mate(col, { roughness: 0.5 }), xa + 0.4, 0.68, zA - 0.6 - k * 0.6));
     caja_(0.06, 1.0, 1.9, grisM, xa + 0.12, 0.75, zA - 1.2);
