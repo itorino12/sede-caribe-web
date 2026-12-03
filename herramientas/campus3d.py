@@ -1134,6 +1134,7 @@ def lugares_nuevos(calles, quebrada, lejos_carretera, y_ruta32):
         alc_ = next(e for e in elem if e["tipo"] == "alcantarilla")
         alc_["extremos"] = [elem[-1]["puntos"][k0_ - 1], elem[-1]["puntos"][k1_]]
         alc_["cabezales"] = False   # (anotaciones, dic. 2026) sin los muros de concreto que salían junto a los pasillos
+        alc_["detalles"] = True     # (fotos, dic. 2026) barandas celestes, cordón amarillo, poste de luz y matas en las orillas
 
     # --- puente peatonal sobre la ruta 32 (32)
     xp = ensanchar(PUENTE_PEATONAL_X)
@@ -1401,6 +1402,25 @@ def main(pdf, sat=None):
     cv2.polylines(quebrada, [np.round(suave).astype(np.int32)], False, 255, 13)
     lejos_carretera = cv2.distanceTransform((carretera == 0).astype(np.uint8), cv2.DIST_L2, 5)
     elementos, extra = lugares_nuevos(calles, quebrada, lejos_carretera, y_de)
+    # (fotos, dic. 2026) matas en las orillas de la quebrada junto al paso de la calle de entrada (19): palmas de
+    # abanico, hojas grandes y helechos a 3,6-5 m del cauce (fuera del agua pintada), fuera de la calle y lejos de los pasillos
+    alc19_ = next(e for e in elementos if e["tipo"] == "alcantarilla" and e.get("detalles"))
+    pc_, gc_ = np.array(alc19_["p"]), alc19_["giro"]
+    ux_ = np.array([math.cos(gc_), -math.sin(gc_)]); uz_ = np.array([math.sin(gc_), math.cos(gc_)])   # ejes locales
+    pas7_ = np.array([q for e in elementos if e["tipo"] == "pasillo" for q in e["puntos"]])
+    kc_ = int(np.argmin(np.hypot(*(cauce_m - pc_).T)))
+    matas_, tipos_ = [], ["abanico", "hojas", "abanico", "helecho"]
+    for k in range(max(1, kc_ - 30), min(len(cauce_m) - 1, kc_ + 30)):
+        c_ = cauce_m[k]; t_ = cauce_m[k + 1] - cauce_m[k - 1]; t_ = t_ / (np.hypot(*t_) or 1); n_ = np.array([-t_[1], t_[0]])
+        if np.hypot(*(c_ - pc_)) > 13: continue
+        for lado_ in (-1, 1):
+            q_ = c_ + n_ * lado_ * (3.6 + ((k * 7 + lado_) % 5) * 0.35)
+            if abs((q_ - pc_) @ ux_) < alc19_["ancho"] / 2 + 1.0: continue          # sobre la calle o la baranda
+            if np.min(np.hypot(*(pas7_ - q_).T)) < 2.6: continue                   # junto a un pasillo
+            if np.min(np.hypot(*(cauce_m - q_).T)) < 3.3: continue                 # dentro del cauce
+            if any(np.hypot(*(q_ - np.array(m[:2]))) < 1.7 for m in matas_): continue
+            matas_.append([round(float(q_[0]), 2), round(float(q_[1]), 2), tipos_[(k + (lado_ > 0)) % 4]])
+    alc19_["matas"] = matas_
     pintar(extra["claro"], (164, 206, 126))
     pintar(quebrada, (88, 132, 150), borde=(120, 140, 96))
     # área de picnic: zacate más claro y cuidado

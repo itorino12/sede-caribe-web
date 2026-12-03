@@ -3116,7 +3116,7 @@ if (datos.campus.parqueo) {
 
   // paso de la quebrada (28): la calle pasa sobre un tubo con cabezales de concreto, y encima la cruza una
   // plataforma de concreto rayado de lado a lado, con guía táctil, que une los dos pasillos techados
-  function alcantarilla({ id, p, giro, ancho, cabezales = true, extremos = null }) {
+  function alcantarilla({ id, p, giro, ancho, cabezales = true, extremos = null, detalles = false, matas = [] }) {
     const g = new THREE.Group(), concreto = mate(0xbfbdb5, { roughness: 0.95 });
     const boca = new THREE.MeshBasicMaterial({ color: 0x1d2326 });
     for (const lado of cabezales ? [-1, 1] : []) {   // sin cabezales: paso de concreto sobre la calle, sin quebrada   // local x: de lado a lado de la calle; local z: a lo largo de la calle
@@ -3140,9 +3140,89 @@ if (datos.campus.parqueo) {
     for (let z = -1.4; z <= 1.41; z += 0.28) if (Math.abs(z) > 0.3) rayas.push([0, 0.165, z, largoPaso, 0.02, 0.07]);
     paso.add(cajas(mate(0x9d9b94), rayas));
     const guia = new THREE.Mesh(new THREE.BoxGeometry(largoPaso, 0.03, 0.4), amarilloGuia); guia.position.y = 0.175; paso.add(guia);
+    if (detalles) detallesQuebrada(g, p, giro, ancho, extremos, matas);
     g.position.set(p[0], 0, p[1]); g.rotation.y = giro;
     g.userData.talud = 12;
     registrar(g, id, new THREE.Vector3(p[0], 3, p[1]), { pared: concreto, techo: concreto });
+  }
+
+  // orillas de la calle sobre la quebrada (fotos, dic. 2026): cordón de concreto pintado de amarillo y, encima, baranda
+  // celeste de tubos (postes en dados de concreto y cuatro tubos corridos); empieza donde llega el paso rayado y se
+  // aleja del pasillo. Junto a una baranda, el poste de luz verde con base negra, y en las orillas, palmas de abanico,
+  // matas de hoja grande partida y helechos. Local: x de lado a lado de la calle, z a lo largo de ella
+  function detallesQuebrada(g, p, giro, ancho, extremos, matas) {
+    const celesteB = mate(0x6fa8d6, { roughness: 0.45, metalness: 0.3 }), amarillo = mate(0xd9b43a, { roughness: 0.85 });
+    const concreto = mate(0xa9a69c, { roughness: 0.95 });
+    const local = ([x, z]) => { const ox = x - p[0], oz = z - p[1]; return [ox * Math.cos(giro) - oz * Math.sin(giro), ox * Math.sin(giro) + oz * Math.cos(giro)]; };
+    const mundo = (x, z) => [p[0] + x * Math.cos(giro) + z * Math.sin(giro), p[1] - x * Math.sin(giro) + z * Math.cos(giro)];
+    const fin = (extremos || []).map(local), borde = ancho / 2 + 0.15;
+    const cajas_ = [], tubos = [], dados = [];
+    for (const lado of [-1, 1]) {
+      // el paso rayado llega a este borde en zp; la baranda va del otro lado de donde sigue el pasillo
+      const e = fin.find(([x]) => Math.sign(x) === lado) || [0, 0], zp = e[1];
+      const sentido = lado > 0 ? 1 : -1, z0 = zp + sentido * 1.8, z1 = z0 + sentido * 7.5;
+      const zm = (z0 + z1) / 2, L = Math.abs(z1 - z0), x = lado * borde;
+      cajas_.push([x, 0.12, zm, 0.34, 0.24, L + 0.3]);
+      for (const y of [0.45, 0.7, 0.95, 1.2]) tubos.push([x + lado * 0.05, y, zm, 0.05, 0.05, L]);
+      const n = Math.round(L / 1.7);
+      for (let k = 0; k <= n; k++) { const z = z0 + ((z1 - z0) * k) / n; tubos.push([x + lado * 0.05, 0.72, z, 0.06, 1.0, 0.06]); dados.push([x + lado * 0.05, 0.3, z, 0.2, 0.18, 0.2]); }
+    }
+    g.add(cajas(amarillo, cajas_)); g.add(cajas(celesteB, tubos)); g.add(cajas(concreto, dados));
+    // matas en las orillas (las pone campus3d.py junto al cauce, fuera de la calle y de los pasillos)
+    for (const [wx, wz, tipo] of matas) {
+      const m = mataQuebrada(tipo, (wx * 13 + wz * 7) | 0); m.position.set(wx, 0, wz); m.rotation.y = wx * 1.7 + wz; registrar(m, null);
+    }
+    // poste de luz verde con base negra, junto a la baranda del lado oeste
+    const e = fin.find(([x]) => x < 0) || [0, 0], zl = e[1] - 8.6;   // al final de la baranda, ya fuera del cauce
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.8, 0.32), mate(0x1c1d1f)); base.position.set(-borde - 0.45, 0.4, zl); g.add(base);
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 6.2, 8), mate(0x3f9a4a, { roughness: 0.5, metalness: 0.3 }));
+    poste.position.set(-borde - 0.45, 3.9, zl); g.add(poste);
+    const brazo = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), mate(0x3f9a4a)); brazo.position.set(-borde + 0.05, 6.9, zl); g.add(brazo);
+    const lampara = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.25), mate(0xe9e6d8, { emissive: 0x4a4838 })); lampara.position.set(-borde + 0.55, 6.82, zl); g.add(lampara);
+  }
+  // mata de la orilla de la quebrada: palma de abanico (hojas en abanico plisado sobre tallos largos), hoja grande
+  // partida (como costilla de Adán) o helecho de hojas arqueadas
+  function mataQuebrada(tipo, semilla) {
+    const g = new THREE.Group(); let s = Math.abs(semilla) + 3;
+    const azar = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    const verde = new THREE.MeshLambertMaterial({ color: tipo === "abanico" ? 0x6f9a6e : tipo === "hojas" ? 0x2f6b34 : 0x4f8a3c, side: THREE.DoubleSide, flatShading: true });
+    const tallo = new THREE.MeshLambertMaterial({ color: 0x5d7a45 });
+    if (tipo === "abanico") {
+      const n = 7 + Math.floor(azar() * 4);
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2 + azar() * 0.4, inc = 0.35 + azar() * 0.5, l = 1.0 + azar() * 0.8;
+        const h = new THREE.Group(); h.rotation.set(0, ang, 0); g.add(h);
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, l, 4).translate(0, l / 2, 0), tallo); t.rotation.z = -inc; h.add(t);
+        // abanico: sector de círculo con pliegues (radios alternados arriba y abajo)
+        const R = 0.55 + azar() * 0.25, pos = [0, 0, 0], idx = [];
+        for (let i = 0; i <= 14; i++) { const a = -1.3 + (2.6 * i) / 14; pos.push(Math.sin(a) * R, Math.cos(a) * R, i % 2 ? 0.07 : -0.07); if (i) idx.push(0, i, i + 1); }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        const f = new THREE.Mesh(geo, verde);
+        f.position.set(Math.sin(inc) * l, Math.cos(inc) * l, 0); f.rotation.set(-0.5, 0, -inc - 0.2); h.add(f);
+      }
+    } else if (tipo === "hojas") {
+      const n = 6 + Math.floor(azar() * 3);
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2 + azar() * 0.5, l = 0.7 + azar() * 0.6, inc = 0.5 + azar() * 0.4;
+        const h = new THREE.Group(); h.rotation.y = ang; g.add(h);
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, l, 4).translate(0, l / 2, 0), tallo); t.rotation.z = -inc; h.add(t);
+        // hoja acorazonada con cortes: varias tiras desde la vena
+        const hoja = new THREE.Group(); hoja.position.set(Math.sin(inc) * l, Math.cos(inc) * l, 0); hoja.rotation.z = -1.1; h.add(hoja);
+        for (let i = 0; i < 5; i++) for (const lado of [-1, 1]) {
+          const tira = new THREE.Mesh(new THREE.PlaneGeometry(0.42 - i * 0.05, 0.12).translate((0.21 - i * 0.025) * lado, 0, 0), verde);
+          tira.position.y = 0.08 + i * 0.15; tira.rotation.set(Math.PI / 2 - 0.3, 0, lado * (0.35 - i * 0.05)); hoja.add(tira);
+        }
+      }
+    } else {
+      const n = 10 + Math.floor(azar() * 5);
+      for (let k = 0; k < n; k++) {
+        const h = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3 + azar() * 0.5, 3, 1).translate(0, 0.7, 0), verde);
+        h.rotation.set(0, (k / n) * Math.PI * 2, 0); h.rotateZ(-0.7 - azar() * 0.5); h.scale.z = 0.25; g.add(h);
+      }
+    }
+    g.scale.setScalar(0.9 + azar() * 0.4);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = !liviano; o.receiveShadow = true; } });
+    return g;
   }
 
   // puente peatonal sobre la ruta 32 (fotos): tablero de concreto sobre columnas cilíndricas, baranda azul y
