@@ -2,7 +2,16 @@
 {% from "_macros.html" import tarjeta_noticia, galeria with context %}
 {% block og %}<meta property="og:type" content="article">{% if n.img %}<meta property="og:image" content="{{ sitio.base_url }}/{{ n.img[1280] }}">{% endif %}{% endblock %}
 {% block cabeza %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n.titulo, "datePublished": n.f.isoformat(), "author": {"@type": "Organization", "name": n.autor or "UCR Sede del Caribe"}, "publisher": {"@type": "CollegeOrUniversity", "name": "Universidad de Costa Rica, Sede del Caribe"}}|tojson }}</script>{% endblock %}
+{% macro video_noticia(v) %}
+    <div class="medios medios--ancho{% if v.portada %} ancho medios--portada{% endif %}"><figure class="medios__item{% if v.vertical %} oferta__video oferta__video--doble{% endif %}">
+      {% for x, clase in [(v, "h"), (v.vertical, "v")] if x %}
+      <video class="oferta__video-{{ clase }}" controls preload="none" playsinline poster="{{ raiz }}{{ x.poster }}" aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ x.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ x.src }}">Descargar el video</a>.</video>
+      {% endfor %}
+      <figcaption>{{ v.descripcion }}</figcaption>
+    </figure></div>
+{% endmacro %}
 {% block contenido %}
+{% set v_noticia = n.medios.video if n.medios and n.medios.video else none %}
 <article class="articulo">
   <header class="ancho articulo__cabeza">
     <nav class="migas" aria-label="Ruta"><ol><li><a href="{{ raiz }}index.html">Inicio</a></li><li><a href="{{ raiz }}noticias.html">Noticias</a></li></ol></nav>
@@ -11,21 +20,18 @@
     <p class="bajada">{{ n.resumen }}</p>
   </header>
   {% include "_avisos.html" %}
+  {% if v_noticia and v_noticia.portada %}
+  {{ video_noticia(v_noticia) }}
+  {% else %}
   {% if n.img %}
   <figure class="articulo__figura ancho">
     <img src="{{ raiz }}{{ n.img[1280] }}" srcset="{{ n.img|srcset(raiz, 1280) }}" sizes="(min-width: 1000px) 960px, 100vw" alt="{{ n.imagen_alt }}" width="1280" height="{{ (1280 * n.img.h / n.img.w)|round|int }}">
   </figure>
   {% endif %}
+  {% endif %}
   <div class="ancho articulo__cuerpo">
     <div class="prosa">{{ n.html|safe }}</div>
-    {% if n.medios and n.medios.video %}{% set v = n.medios.video %}
-    <div class="medios medios--ancho"><figure class="medios__item{% if v.vertical %} oferta__video oferta__video--doble{% endif %}">
-      {% for x, clase in [(v, "h"), (v.vertical, "v")] if x %}
-      <video class="oferta__video-{{ clase }}" controls preload="none" playsinline poster="{{ raiz }}{{ x.poster }}" aria-label="{{ v.descripcion }}"><source src="{{ raiz }}{{ x.src }}" type="video/mp4">Su navegador no reproduce video. <a href="{{ raiz }}{{ x.src }}">Descargar el video</a>.</video>
-      {% endfor %}
-      <figcaption>{{ v.descripcion }}</figcaption>
-    </figure></div>
-    {% endif %}
+    {% if v_noticia and not v_noticia.portada %}{{ video_noticia(v_noticia) }}{% endif %}
     {% if n.fotos %}
     <h2 class="proyectos__titulo">Galería</h2>
     {{ galeria(n.fotos, raiz, "Galería de " ~ n.titulo) }}

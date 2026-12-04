@@ -207,6 +207,8 @@ def medios_de(clave):
         if v and (SRC / "assets" / "video" / v["archivo"]).exists():
             p = imagen(v.get("poster"))
             salida["video"]["vertical"] = {"src": f"assets/video/{v['archivo']}", "poster": p[1280] if p else ""}
+    if m.get("portada") and salida.get("video"):
+        salida["video"]["portada"] = True   # en las noticias, el video va arriba en lugar de la imagen
     if m.get("afiche"):
         f = imagen(m["afiche"])
         if f:
