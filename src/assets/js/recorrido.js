@@ -2698,24 +2698,21 @@ if (datos.campus.parqueo) {
       bloque(0.4, 2.4, zB0 - zE1 + 1, mate(0xb9b6ae, { roughness: 1 }), xB0 - 1.2, 1.2, (zB0 + zE1) / 2);
       for (const y of [0.5, 0.9]) bloque(fx - xB0 - 2.5, 0.05, 0.05, acG, (xB0 + fx - 2.5) / 2, y, zE1 + 0.25);
       for (let x = xB0 + 0.3; x < fx - 2.5; x += 1.5) bloque(0.05, 0.9, 0.05, acG, x, 0.45, zE1 + 0.25);
+      // basureros de reciclaje (anotaciones, dic. 2026): en fila contra la esquina de los baños, a lo largo del paso
       [0x2a6fc0, 0x55595d, 0x26292c].forEach((c_, k) => {
-        bloque(0.55, 0.85, 0.5, mate(c_), fx - 3.0, 0.43, zE1 + 0.75 + k * 0.6);
+        bloque(0.5, 0.85, 0.55, mate(c_), fx - 1.0 - k * 0.6, 0.43, zB0 - 0.4);
       });
-      bloque(0.05, 0.4, 1.8, mate(0x3f7fc0), fx - 2.72, 1.3, zE1 + 1.35);
-      // bloque de la entrada
+      bloque(1.8, 0.4, 0.05, mate(0x3f7fc0), fx - 1.6, 1.3, zB0 - 0.1);
+      // (anotaciones, dic. 2026) sin el bloque de la entrada: en su lugar, zacate con una baranda al frente (la del paso es la de la rampa)
       const xE1 = fx - 0.8;
-      bloque(xE1 - xB0, 3.1, zE1 - zE0, pared, (xB0 + xE1) / 2, 1.55, (zE0 + zE1) / 2);
-      bloque(xE1 - xB0 + 0.3, 2.3, 0.2, grisPanel, (xB0 + xE1) / 2, 4.2, zE1 + 0.3);   // paneles grises que suben
-      bloque(0.2, 2.3, zE1 - zE0, grisPanel, xE1 - 0.2, 4.2, (zE0 + zE1) / 2);
-      for (const [y, x] of [[1.6, -1.5], [2.5, -1.5], [1.6, 0.6], [2.5, 0.6]]) bloque(0.9, 0.55, 0.05, vidrio, x, y, zE1 + 0.03);   // ventanitas al paso
-      bloque(0.3, 3.1, 1.9, pared, xE1 + 0.15, 1.55, zE1 - 1.25);                       // marco hundido de la puerta
-      bloque(0.06, 2.35, 1.6, vidrio, xE1 - 0.15, 1.2, zE1 - 1.25);
-      bloque(0.08, 2.4, 0.06, oscuro, xE1 - 0.12, 1.2, zE1 - 1.25);
-      bloque(0.05, 0.3, 0.9, mate(0x1f4f9a), xE1 + 0.32, 2.75, zE1 - 1.25);              // rótulo «Auditorio»
-      bloque(0.06, 2.2, 1.0, oscuro, xE1 + 0.03, 1.1, zE1 - 3.0);                        // puerta del cuarto IDF
-      bloque(0.05, 0.25, 0.5, mate(0x1f4f9a), xE1 + 0.07, 1.75, zE1 - 3.0);
+      bloque(xE1 - xB0, 0.06, zE1 - zE0, mate(0x86b862, { roughness: 1 }), (xB0 + xE1) / 2, 0.03, (zE0 + zE1) / 2);
+      for (const y of [0.5, 0.95]) {
+        bloque(0.05, 0.05, zE1 - zE0, acG, xE1, y, (zE0 + zE1) / 2);
+      }
+      for (let z = zE0; z <= zE1 + 0.01; z += (zE1 - zE0) / 3) bloque(0.06, 1.0, 0.06, acG, xE1, 0.5, z);
       // techo grande: sube hacia el Auditorio (-z); volado al frente
-      const yLo = 4.7, yHi = 6.4, xT0 = xB0 - 1.0, xT1 = fx + 4.2, zT0 = zB0 + 0.4, zT1 = zE0 - 0.8;
+      const ADEL = 2.5;   // (anotaciones, dic. 2026) techo y columna en V corridos hacia la plaza
+      const yLo = 4.7, yHi = 6.4, xT0 = xB0 - 1.0 + ADEL, xT1 = fx + 4.2 + ADEL, zT0 = zB0 + 0.4, zT1 = zE0 - 0.8;
       const pend = Math.atan2(yHi - yLo, zT0 - zT1), Lz = Math.hypot(zT0 - zT1, yHi - yLo);
       const yEn = (z) => yLo + ((zT0 - z) / (zT0 - zT1)) * (yHi - yLo);
       { const t = new THREE.Group();
@@ -2729,7 +2726,7 @@ if (datos.campus.parqueo) {
         }
       }
       // columna en V: dos tubos grises desde un dado de concreto al frente del paso
-      const xV = fx + 1.6, zV = (zB0 + zE1) / 2;
+      const xV = fx + 1.6 + ADEL, zV = (zB0 + zE1) / 2;
       bloque(0.9, 0.45, 0.9, mate(0xd4d1ca), xV, 0.22, zV);
       for (const zTop of [zV + 1.3, zV - 1.7]) {
         const yTop = yEn(zTop) - 0.35, dz = zTop - zV, Lc = Math.hypot(dz, yTop - 0.45);
@@ -2740,7 +2737,6 @@ if (datos.campus.parqueo) {
       bloque(6.5, 0.07, zB1 - zE0 + 1, concretoP, fx + 3.25, 0.035, (zB1 + zE0) / 2 - 0.5);
       bloque(6.5, 0.02, 0.3, amarilloG, fx + 3.25, 0.08, zV);
       bloque(0.3, 0.02, zB1 - zE0, amarilloG, fx + 5.8, 0.08, (zB1 + zE0) / 2);
-      bloque(1.6, 0.02, 0.3, amarilloG, fx + 0.8, 0.08, zE1 - 1.25);
       // (anotaciones) sin bancas ni lámpara frente al ala; el parqueo de bicicletas va más afuera, en el zacate junto
       // a la calle, frente a los baños
       const xBici = fx + 15.0, zBici = zB0 + 1.2;
