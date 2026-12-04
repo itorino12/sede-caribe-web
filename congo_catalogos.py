@@ -158,6 +158,22 @@ def _unidades(unidades):
             "enlace": "la-sede.html", "s": secciones}
 
 
+def _oferta(u):
+    """Oferta de cursos de una unidad (Educación Continua): cada línea se basta sola (curso, horario, lugar y fecha
+    de inicio), para que el fragmento que se recupere responda «¿cuándo es el curso de…?»."""
+    o, nombre = u["oferta"], u["nombre"]
+    datos = {d[0]: d[1] for d in o.get("datos", [])}
+    inicio = datos.get("Inicio de lecciones", "")
+    general = [f"{nombre}: {o['titulo']}.", *[_punto(f"{k}: {v}") for k, v in datos.items()], _punto(o.get("nota")),
+               _punto(f"Prematrícula: {o['prematricula']}"), _punto(f"WhatsApp: {o.get('whatsapp_numero')}")]
+    lineas = [_t(f"Curso de {nombre}: {k['nombre']}.", _punto(f"{g['titulo']} ({g['lugar']})"), _punto(f"Horario: {k['horario']}"),
+                 _punto(f"Inicio de lecciones: {inicio}") if inicio else "")
+              for g in o.get("grupos", []) for k in g["cursos"]]
+    titulo = f"{nombre}: cursos, fechas y horarios"
+    return {"id": f"catalogo-oferta-{u['id']}", "t": titulo, "enlace": f"unidades/{u['id']}.html",
+            "s": _bloques(titulo, general) + _bloques(f"{nombre}: cuándo y dónde es cada curso", lineas)}
+
+
 def _accion_social(m):
     lineas = []
     for p in m.get("proyectos", []):
@@ -191,6 +207,7 @@ def catalogos(c, fecha_larga=lambda d: str(d)):
         paginas += [_carrera(x) for x in c["carreras"]]
     if c.get("unidades"):
         paginas.append(_unidades(c["unidades"]))
+        paginas += [_oferta(u) for u in c["unidades"] if u.get("oferta")]
     paginas += [p for p in (_accion_social(m) for m in c.get("modalidades", [])) if p]
     paginas += [p for p in (_investigacion(g) for g in c.get("programas_inv", [])) if p]
     if c.get("noticias"):
