@@ -2110,6 +2110,20 @@ for (const e of datos.campus.edificios) {
         pieza(1.0, 2.25, 0.06, new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.5 }), mI, 0.03, 1.12);
         rotuloP("Cuarto IDF", 0.34, 0.16, mI, 1.8);
         pieza(0.8, 0.45, 0.04, blancoP, 1.1, 0.05, 1.75);                          // placa
+        // (anotaciones, dic. 2026) más adentro, sobre el zacate: ventanales de vidrio metidos en la pared, con marco
+        // gris y parteluces; y junto al paso de la rampa, otra puerta oscura con jaladera
+        const grisM = new THREE.MeshStandardMaterial({ color: 0x7b8287, roughness: 0.5, metalness: 0.3 });
+        for (const mV of [7.6, 9.4, 11.2]) {
+          pieza(1.6, 1.5, 0.08, grisM, mV, 0.0, 2.35);                              // marco
+          pieza(1.45, 1.35, 0.06, vidrioP, mV, -0.02, 2.35);                         // vidrio metido
+          pieza(0.05, 1.4, 0.1, grisM, mV, 0.02, 2.35);                              // parteluz
+          pieza(1.7, 0.08, 0.2, grisM, mV, 0.08, 1.58);                              // repisa
+        }
+        const mD = 13.0;
+        pieza(1.15, 2.35, 0.08, grisM, mD, 0.02, 1.17);
+        pieza(1.0, 2.25, 0.06, new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.5 }), mD, 0.04, 1.12);
+        pieza(0.04, 0.04, 0.14, new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.6 }), mD - 0.38, 0.09, 1.05);
+        pieza(1.6, 0.08, 1.4, new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95 }), mD, 0.7, 0.04);   // descanso
         pieza(6.6, 0.08, 3.2, new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95 }), 3.2, 1.6, 0.04);   // acera frente a las puertas
       }
       // (anotaciones y foto) junto al ala de baños no hay parasoles ni la caja roja
@@ -2738,10 +2752,11 @@ if (datos.campus.parqueo) {
       for (const y of [0.5, 0.9]) bloque(fx - 0.3 - xB0, 0.05, 0.05, acG, (xB0 + fx - 0.3) / 2, y, zE1 + 0.25);
       for (let x = xB0 + 0.3; x < fx - 0.2; x += 1.5) bloque(0.05, 0.9, 0.05, acG, x, 0.45, zE1 + 0.25);
       bloque(0.05, 0.9, 0.05, acG, fx - 0.3, 0.45, zE1 + 0.25);
-      // basureros de reciclaje (anotaciones, dic. 2026): en fila contra la baranda de la rampa, del lado del Auditorio
-      const zBas = zE1 + 0.65;
+      // basureros de reciclaje (anotaciones, dic. 2026)
+      // (anotaciones) al frente del zacate, en fila delante de su baranda, mirando a la plaza
+      const xBas = fx - 0.8 + 0.5, zBas0 = zE1 - 0.7;
       [0x2a6fc0, 0x55595d, 0x26292c].forEach((c_, k) => {
-        bloque(0.5, 0.85, 0.55, mate(c_), fx - 1.0 - k * 0.6, 0.43, zBas);
+        bloque(0.55, 0.85, 0.5, mate(c_), xBas, 0.43, zBas0 - k * 0.6);
       });
       { // rótulo de reciclaje sobre los basureros: «ENVASES», «PAPEL Y CARTÓN», «ORDINARIOS» (fotos)
         const c = document.createElement("canvas"); c.width = 384; c.height = 96; const x = c.getContext("2d");
@@ -2749,8 +2764,8 @@ if (datos.campus.parqueo) {
           x.fillStyle = col; x.fillRect(k * 128, 0, 128, 96); x.fillStyle = "#fff"; x.font = "700 16px Arial, sans-serif"; x.textAlign = "center"; x.fillText(t, k * 128 + 64, 54); });
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
         const r = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-        r.position.set(fx - 1.6, 1.3, zBas - 0.32); g.add(r);
-        for (const x of [fx - 2.5, fx - 0.7]) bloque(0.04, 1.3, 0.04, acG, x, 0.65, zBas - 0.36);
+        r.position.set(xBas - 0.3, 1.3, zBas0 - 0.6); r.rotation.y = Math.PI / 2; g.add(r);
+        for (const z of [zBas0 + 0.3, zBas0 - 1.5]) bloque(0.04, 1.3, 0.04, acG, xBas - 0.32, 0.65, z);
       }
       // (anotaciones, dic. 2026) sin el bloque de la entrada: en su lugar, zacate con una baranda al frente (la del paso
       // es la de la rampa); las puertas van en la pared del Auditorio que da a los baños (ver estilo.moderno)
