@@ -2099,18 +2099,18 @@ for (const e of datos.campus.edificios) {
           const r = new THREE.Mesh(new THREE.PlaneGeometry(w, h / E), new THREE.MeshBasicMaterial({ map: tx }));
           r.position.set(...enFachada(FA, tEn(metros), 0.5, y / E)); r.rotation.y = angF(FA); grupo.add(r);
         };
-        const mP = 1.4;                                                            // centro de la puerta doble
+        const mP = 4.8;                                                            // centro de la puerta doble (anotaciones: más adentro)
         pieza(0.25, 3.1, 0.45, blancoP, mP - 1.0, 0.22, 1.55); pieza(0.25, 3.1, 0.45, blancoP, mP + 1.0, 0.22, 1.55);
         pieza(2.25, 0.6, 0.45, blancoP, mP, 0.22, 2.8);
         pieza(1.7, 2.45, 0.06, negroP, mP, 0.03, 1.25);
         for (const dm of [-0.4, 0.4]) pieza(0.66, 1.95, 0.07, vidrioP, mP + dm, 0.05, 1.02);
         pieza(1.5, 0.35, 0.07, vidrioP, mP, 0.05, 2.25);
         rotuloP("AUDITORIO", 0.75, 0.24, mP, 2.85);
-        const mI = 3.3;                                                            // Cuarto IDF
+        const mI = 2.6;                                                            // Cuarto IDF, entre la puerta y el mural
         pieza(1.0, 2.25, 0.06, new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.5 }), mI, 0.03, 1.12);
         rotuloP("Cuarto IDF", 0.34, 0.16, mI, 1.8);
-        pieza(0.8, 0.45, 0.04, blancoP, 4.6, 0.05, 1.75);                          // placa
-        pieza(5.6, 0.08, 3.2, new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95 }), 2.6, 1.6, 0.04);   // acera frente a las puertas
+        pieza(0.8, 0.45, 0.04, blancoP, 1.1, 0.05, 1.75);                          // placa
+        pieza(6.6, 0.08, 3.2, new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95 }), 3.2, 1.6, 0.04);   // acera frente a las puertas
       }
       // (anotaciones y foto) junto al ala de baños no hay parasoles ni la caja roja
       const acer = new THREE.MeshStandardMaterial({ color: 0x7d858c, roughness: 0.5, metalness: 0.4 });
@@ -2734,11 +2734,14 @@ if (datos.campus.parqueo) {
       // paso: piso, muro de contención al fondo con la baranda de la rampa y los basureros
       bloque(fx - xB0 + 0.5, 0.08, zB0 - zE1, concretoP, (xB0 + fx) / 2, 0.04, (zB0 + zE1) / 2);
       bloque(0.4, 2.4, zB0 - zE1 + 1, mate(0xb9b6ae, { roughness: 1 }), xB0 - 1.2, 1.2, (zB0 + zE1) / 2);
-      for (const y of [0.5, 0.9]) bloque(fx - xB0 - 2.5, 0.05, 0.05, acG, (xB0 + fx - 2.5) / 2, y, zE1 + 0.25);
-      for (let x = xB0 + 0.3; x < fx - 2.5; x += 1.5) bloque(0.05, 0.9, 0.05, acG, x, 0.45, zE1 + 0.25);
-      // basureros de reciclaje (anotaciones, dic. 2026): en fila contra la esquina de los baños, a lo largo del paso
+      // baranda de la rampa: llega hasta el frente del paso (anotaciones, dic. 2026)
+      for (const y of [0.5, 0.9]) bloque(fx - 0.3 - xB0, 0.05, 0.05, acG, (xB0 + fx - 0.3) / 2, y, zE1 + 0.25);
+      for (let x = xB0 + 0.3; x < fx - 0.2; x += 1.5) bloque(0.05, 0.9, 0.05, acG, x, 0.45, zE1 + 0.25);
+      bloque(0.05, 0.9, 0.05, acG, fx - 0.3, 0.45, zE1 + 0.25);
+      // basureros de reciclaje (anotaciones, dic. 2026): en fila contra la baranda de la rampa, del lado del Auditorio
+      const zBas = zE1 + 0.65;
       [0x2a6fc0, 0x55595d, 0x26292c].forEach((c_, k) => {
-        bloque(0.5, 0.85, 0.55, mate(c_), fx - 1.0 - k * 0.6, 0.43, zB0 - 0.4);
+        bloque(0.5, 0.85, 0.55, mate(c_), fx - 1.0 - k * 0.6, 0.43, zBas);
       });
       { // rótulo de reciclaje sobre los basureros: «ENVASES», «PAPEL Y CARTÓN», «ORDINARIOS» (fotos)
         const c = document.createElement("canvas"); c.width = 384; c.height = 96; const x = c.getContext("2d");
@@ -2746,8 +2749,8 @@ if (datos.campus.parqueo) {
           x.fillStyle = col; x.fillRect(k * 128, 0, 128, 96); x.fillStyle = "#fff"; x.font = "700 16px Arial, sans-serif"; x.textAlign = "center"; x.fillText(t, k * 128 + 64, 54); });
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
         const r = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-        r.position.set(fx - 1.6, 1.3, zB0 - 0.08); g.add(r);
-        for (const x of [fx - 2.5, fx - 0.7]) bloque(0.04, 1.3, 0.04, acG, x, 0.65, zB0 - 0.12);
+        r.position.set(fx - 1.6, 1.3, zBas - 0.32); g.add(r);
+        for (const x of [fx - 2.5, fx - 0.7]) bloque(0.04, 1.3, 0.04, acG, x, 0.65, zBas - 0.36);
       }
       // (anotaciones, dic. 2026) sin el bloque de la entrada: en su lugar, zacate con una baranda al frente (la del paso
       // es la de la rampa); las puertas van en la pared del Auditorio que da a los baños (ver estilo.moderno)
