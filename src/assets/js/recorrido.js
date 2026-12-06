@@ -2113,13 +2113,18 @@ for (const e of datos.campus.edificios) {
         // (anotaciones, dic. 2026) más adentro, sobre el zacate: ventanales de vidrio metidos en la pared, con marco
         // gris y parteluces; y junto al paso de la rampa, otra puerta oscura con jaladera
         const grisM = new THREE.MeshStandardMaterial({ color: 0x7b8287, roughness: 0.5, metalness: 0.3 });
-        for (const mV of [7.6, 9.4, 11.2]) {
-          pieza(1.6, 1.5, 0.08, grisM, mV, 0.0, 2.35);                              // marco
-          pieza(1.45, 1.35, 0.06, vidrioP, mV, -0.02, 2.35);                         // vidrio metido
-          pieza(0.05, 1.4, 0.1, grisM, mV, 0.02, 2.35);                              // parteluz
-          pieza(1.7, 0.08, 0.2, grisM, mV, 0.08, 1.58);                              // repisa
+        // la otra puerta va al fondo, a 5 cm del final de la pared; entre ella y la del Auditorio, dos hileras de
+        // ventanas de vidrio más pequeñas (anotaciones, dic. 2026)
+        const mD = FA.largo - 0.05 - 0.6, m0 = mP + 1.6, m1 = mD - 1.1, nV = Math.max(1, Math.round((m1 - m0) / 1.45));
+        for (let k = 0; k < nV; k++) {
+          const mV = m0 + ((m1 - m0) * (k + 0.5)) / nV;
+          for (const yV of [2.55, 1.45]) {
+            pieza(1.15, 0.85, 0.08, grisM, mV, 0.0, yV);                             // marco
+            pieza(1.03, 0.73, 0.06, vidrioP, mV, -0.02, yV);                          // vidrio metido
+            pieza(0.04, 0.78, 0.1, grisM, mV, 0.02, yV);                              // parteluz
+          }
+          pieza(1.25, 0.06, 0.16, grisM, mV, 0.07, 0.98);                             // repisa de abajo
         }
-        const mD = 13.0;
         pieza(1.15, 2.35, 0.08, grisM, mD, 0.02, 1.17);
         pieza(1.0, 2.25, 0.06, new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.5 }), mD, 0.04, 1.12);
         pieza(0.04, 0.04, 0.14, new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.6 }), mD - 0.38, 0.09, 1.05);
