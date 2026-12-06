@@ -2071,23 +2071,24 @@ for (const e of datos.campus.edificios) {
       // el mural es la foto de la Sede (recortada y enderezada), en la mitad baja de la fachada
       const texMural = new THREE.TextureLoader().load(raiz.dataset.raiz + "assets/img/mural-miniauditorio.webp", pedirDibujo);
       texMural.colorSpace = THREE.SRGBColorSpace;
-      // (anotaciones, dic. 2026) en la punta de la fachada junto al ala van las puertas (fotos: puerta doble de vidrio
+      // (anotaciones, dic. 2026) las puertas van en la pared que da a los baños (fotos: puerta doble de vidrio
       // del Auditorio en un marco blanco saliente, con rótulo azul, y la puerta gris oscura del Cuarto IDF con la placa
-      // del mural); el mural abarca todo el resto de la fachada
-      const ala = (datos.campus.elementos || []).find((x) => x.uso === "ala_moderna");
-      const dA = (q) => (ala ? Math.hypot(q[0] - ala.p[0], q[1] - ala.p[1]) : 0);
-      const tAla = dA(haciaCalle.a) < dA(haciaCalle.b) ? 0 : 1, sgn = tAla ? -1 : 1, L = haciaCalle.largo;
-      const tEn = (m) => tAla + (sgn * m) / L;                      // metros desde la punta del ala → t
-      const PUERTAS = 5.2, E = EXAGERAR;
-      const anchoMural = L - PUERTAS - 0.6, altoMural = Math.min(anchoMural / 4.15, e.alto * 0.36 * E - 0.6);
+      // del mural); el mural abarca toda la fachada del frente
+      const E = EXAGERAR, L = haciaCalle.largo;
+      const anchoMural = L - 0.4, altoMural = Math.min(anchoMural / 4.15, e.alto * 0.36 * E - 0.6);   // toda la fachada
       const mural = new THREE.Mesh(new THREE.PlaneGeometry(anchoMural, altoMural / E), new THREE.MeshBasicMaterial({ map: texMural }));
-      mural.position.set(...enFachada(haciaCalle, tEn(PUERTAS + anchoMural / 2), 0.06, (altoMural / 2 + 0.3) / E)); mural.rotation.y = angF(haciaCalle); grupo.add(mural);
+      mural.position.set(...enFachada(haciaCalle, 0.5, 0.06, (altoMural / 2 + 0.3) / E)); mural.rotation.y = angF(haciaCalle); grupo.add(mural);
+      // puertas en la pared que da a los baños, empezando por la esquina del frente
+      const FA = haciaAla, mH = [(haciaCalle.a[0] + haciaCalle.b[0]) / 2, (haciaCalle.a[1] + haciaCalle.b[1]) / 2];
+      const dH = (q) => Math.hypot(q[0] - mH[0], q[1] - mH[1]);
+      const tAla = dH(FA.a) < dH(FA.b) ? 0 : 1, sgn = tAla ? -1 : 1;
+      const tEn = (m) => tAla + (sgn * m) / FA.largo;               // metros desde la esquina del frente → t
       { // puertas (alturas en metros reales: el grupo va estirado por EXAGERAR)
         const blancoP = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.9 }), negroP = new THREE.MeshStandardMaterial({ color: 0x1d2023, roughness: 0.4 });
         const vidrioP = new THREE.MeshStandardMaterial({ color: 0x2a3440, roughness: 0.15, metalness: 0.3 });
         const pieza = (w, h, d, m, metros, sale, y) => {   // w a lo largo de la fachada, d hacia afuera
           const c_ = new THREE.Mesh(new THREE.BoxGeometry(w, h / E, d), m);
-          c_.position.set(...enFachada(haciaCalle, tEn(metros), sale, y / E)); c_.rotation.y = angF(haciaCalle); grupo.add(c_); return c_;
+          c_.position.set(...enFachada(FA, tEn(metros), sale, y / E)); c_.rotation.y = angF(FA); grupo.add(c_); return c_;
         };
         const rotuloP = (txt, w, h, metros, y) => {
           const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.round((256 * h) / w);
@@ -2096,7 +2097,7 @@ for (const e of datos.campus.edificios) {
           x.fillStyle = "#fff"; x.font = `700 ${Math.round(cv.height * 0.42)}px Arial, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, cv.width / 2, cv.height / 2 + 2);
           const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
           const r = new THREE.Mesh(new THREE.PlaneGeometry(w, h / E), new THREE.MeshBasicMaterial({ map: tx }));
-          r.position.set(...enFachada(haciaCalle, tEn(metros), 0.5, y / E)); r.rotation.y = angF(haciaCalle); grupo.add(r);
+          r.position.set(...enFachada(FA, tEn(metros), 0.5, y / E)); r.rotation.y = angF(FA); grupo.add(r);
         };
         const mP = 1.4;                                                            // centro de la puerta doble
         pieza(0.25, 3.1, 0.45, blancoP, mP - 1.0, 0.22, 1.55); pieza(0.25, 3.1, 0.45, blancoP, mP + 1.0, 0.22, 1.55);
@@ -2108,7 +2109,8 @@ for (const e of datos.campus.edificios) {
         const mI = 3.3;                                                            // Cuarto IDF
         pieza(1.0, 2.25, 0.06, new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.5 }), mI, 0.03, 1.12);
         rotuloP("Cuarto IDF", 0.34, 0.16, mI, 1.8);
-        pieza(0.8, 0.45, 0.04, blancoP, 4.6, 0.05, 1.75);                          // placa del mural
+        pieza(0.8, 0.45, 0.04, blancoP, 4.6, 0.05, 1.75);                          // placa
+        pieza(5.6, 0.08, 3.2, new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.95 }), 2.6, 1.6, 0.04);   // acera frente a las puertas
       }
       // (anotaciones y foto) junto al ala de baños no hay parasoles ni la caja roja
       const acer = new THREE.MeshStandardMaterial({ color: 0x7d858c, roughness: 0.5, metalness: 0.4 });
@@ -2747,10 +2749,12 @@ if (datos.campus.parqueo) {
         r.position.set(fx - 1.6, 1.3, zB0 - 0.08); g.add(r);
         for (const x of [fx - 2.5, fx - 0.7]) bloque(0.04, 1.3, 0.04, acG, x, 0.65, zB0 - 0.12);
       }
-      // (anotaciones, dic. 2026) no hay bloque de la entrada: el paso llega hasta la pared del Auditorio, que lleva
-      // las puertas (ver estilo.moderno); aquí solo el piso de concreto
+      // (anotaciones, dic. 2026) sin el bloque de la entrada: en su lugar, zacate con una baranda al frente (la del paso
+      // es la de la rampa); las puertas van en la pared del Auditorio que da a los baños (ver estilo.moderno)
       const xE1 = fx - 0.8;
-      bloque(fx - xB0 + 0.6, 0.08, zE1 - zE0, concretoP, (xB0 + fx) / 2, 0.04, (zE0 + zE1) / 2);
+      bloque(xE1 - xB0, 0.06, zE1 - zE0, mate(0x86b862, { roughness: 1 }), (xB0 + xE1) / 2, 0.03, (zE0 + zE1) / 2);
+      bloque(0.05, 0.05, zE1 - zE0, acG, xE1, 0.5, (zE0 + zE1) / 2); bloque(0.05, 0.05, zE1 - zE0, acG, xE1, 0.95, (zE0 + zE1) / 2);
+      for (let z = zE0; z <= zE1 + 0.01; z += (zE1 - zE0) / 3) bloque(0.06, 1.0, 0.06, acG, xE1, 0.5, z);
       // techo grande: sube hacia el Auditorio (-z); volado al frente
       const ADEL = 2.5;   // (anotaciones, dic. 2026) techo y columna en V corridos hacia la plaza
       const yLo = 4.7, yHi = 6.4, xT0 = xB0 - 1.0 + ADEL, xT1 = fx + 4.2 + ADEL, zT0 = zB0 + 0.4, zT1 = zE0 - 0.8;
