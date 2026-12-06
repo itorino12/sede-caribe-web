@@ -2702,14 +2702,58 @@ if (datos.campus.parqueo) {
       [0x2a6fc0, 0x55595d, 0x26292c].forEach((c_, k) => {
         bloque(0.5, 0.85, 0.55, mate(c_), fx - 1.0 - k * 0.6, 0.43, zB0 - 0.4);
       });
-      bloque(1.8, 0.4, 0.05, mate(0x3f7fc0), fx - 1.6, 1.3, zB0 - 0.1);
-      // (anotaciones, dic. 2026) sin el bloque de la entrada: en su lugar, zacate con una baranda al frente (la del paso es la de la rampa)
-      const xE1 = fx - 0.8;
-      bloque(xE1 - xB0, 0.06, zE1 - zE0, mate(0x86b862, { roughness: 1 }), (xB0 + xE1) / 2, 0.03, (zE0 + zE1) / 2);
-      for (const y of [0.5, 0.95]) {
-        bloque(0.05, 0.05, zE1 - zE0, acG, xE1, y, (zE0 + zE1) / 2);
+      { // rótulo de reciclaje sobre los basureros: «ENVASES», «PAPEL Y CARTÓN», «ORDINARIOS» (fotos)
+        const c = document.createElement("canvas"); c.width = 384; c.height = 96; const x = c.getContext("2d");
+        [["#2a6fc0", "ENVASES"], ["#7a8086", "PAPEL Y CARTÓN"], ["#2b8a4a", "ORDINARIOS"]].forEach(([col, t], k) => {
+          x.fillStyle = col; x.fillRect(k * 128, 0, 128, 96); x.fillStyle = "#fff"; x.font = "700 16px Arial, sans-serif"; x.textAlign = "center"; x.fillText(t, k * 128 + 64, 54); });
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        const r = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+        r.position.set(fx - 1.6, 1.3, zB0 - 0.08); g.add(r);
+        for (const x of [fx - 2.5, fx - 0.7]) bloque(0.04, 1.3, 0.04, acG, x, 0.65, zB0 - 0.12);
       }
-      for (let z = zE0; z <= zE1 + 0.01; z += (zE1 - zE0) / 3) bloque(0.06, 1.0, 0.06, acG, xE1, 0.5, z);
+      // bloque de la entrada (fotos de dic. 2026): blanco, al ras de la pared del mural; al frente, la puerta doble de
+      // vidrio del Auditorio con marco negro y luz fija arriba, hundida en un marco blanco saliente, con su rótulo azul
+      // «AUDITORIO»; a la derecha, la puerta gris oscura del «Cuarto IDF» con rótulo azul y la placa del mural. Hacia
+      // el paso, dos filas de ventanitas de marco gris; arriba, el muro de paneles grises que sube bajo el techo grande
+      const xE1 = fx - 0.8, negroM = mate(0x1d2023, { roughness: 0.4 }), azulR = mate(0x1f4f9a);
+      const rotulo = (txt, w, h) => {
+        const c = document.createElement("canvas"); c.width = 256; c.height = Math.round((256 * h) / w);
+        const x = c.getContext("2d"); x.fillStyle = "#1f4f9a"; x.fillRect(0, 0, c.width, c.height);
+        x.strokeStyle = "#fff"; x.lineWidth = 6; x.strokeRect(6, 6, c.width - 12, c.height - 12);
+        x.fillStyle = "#fff"; x.font = `700 ${Math.round(c.height * 0.42)}px Arial, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(txt, c.width / 2, c.height / 2 + 2);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
+      };
+      const deFrente = (m, x, y, z) => { m.position.set(x, y, z); m.rotation.y = Math.PI / 2; g.add(m); return m; };
+      bloque(fx - xE1 + 0.6, 0.08, zE1 - zE0, concretoP, (xE1 + fx) / 2, 0.04, (zE0 + zE1) / 2);   // acera frente a las puertas
+      bloque(xE1 - xB0, 3.1, zE1 - zE0, pared, (xB0 + xE1) / 2, 1.55, (zE0 + zE1) / 2);
+      bloque(xE1 - xB0 + 0.3, 2.3, 0.2, grisPanel, (xB0 + xE1) / 2, 4.2, zE1 + 0.3);   // paneles grises que suben
+      bloque(0.2, 2.3, zE1 - zE0, grisPanel, xE1 - 0.2, 4.2, (zE0 + zE1) / 2);
+      for (let k = 0; k < 7; k++) bloque(0.22, 0.02, zE1 - zE0, mate(0x8a9196), xE1 - 0.19, 3.2 + k * 0.32, (zE0 + zE1) / 2);   // juntas
+      // ventanitas al paso: dos filas, marco gris
+      for (const [y, x] of [[2.05, -1.9], [2.05, -0.7], [2.05, 0.5], [0.95, -0.7], [0.95, 0.5]]) {
+        bloque(1.0, 0.62, 0.06, mate(0x7b8287), x, y, zE1 + 0.03);
+        bloque(0.88, 0.5, 0.07, vidrio, x, y, zE1 + 0.04);
+      }
+      // marco blanco saliente con la puerta doble de vidrio
+      const zP = zE1 - 1.15;
+      bloque(0.45, 3.1, 0.22, pared, xE1 + 0.22, 1.55, zP + 1.0); bloque(0.45, 3.1, 0.22, pared, xE1 + 0.22, 1.55, zP - 1.0);
+      bloque(0.45, 0.6, 2.2, pared, xE1 + 0.22, 2.8, zP);
+      bloque(0.06, 2.45, 1.7, negroM, xE1 + 0.02, 1.25, zP);                                      // marco negro
+      for (const dz of [-0.4, 0.4]) bloque(0.07, 1.95, 0.66, vidrio, xE1 + 0.04, 1.02, zP + dz);    // hojas
+      bloque(0.07, 0.35, 1.5, vidrio, xE1 + 0.04, 2.25, zP);                                       // luz fija
+      bloque(0.08, 0.04, 0.3, mate(0xc9ccd0, { metalness: 0.6 }), xE1 + 0.08, 1.05, zP);          // jaladeras
+      deFrente(rotulo("AUDITORIO", 0.75, 0.24), xE1 + 0.46, 2.85, zP);
+      // puerta del Cuarto IDF, con su rótulo
+      const zI = zE1 - 2.85;
+      bloque(0.06, 2.25, 1.0, mate(0x3a3e42, { roughness: 0.5 }), xE1 + 0.03, 1.12, zI);
+      bloque(0.07, 0.04, 0.12, mate(0xc9ccd0, { metalness: 0.6 }), xE1 + 0.07, 1.05, zI + 0.38);
+      deFrente(rotulo("Cuarto IDF", 0.34, 0.16), xE1 + 0.08, 1.8, zI);
+      deFrente(rotulo("AUDITORIO", 0.4, 0.13), xE1 + 0.02, 2.45, zI);
+      // placa del mural: lámina blanca en dos soportes, y una lucecita sobre la puerta
+      bloque(0.04, 0.45, 0.8, mate(0xf4f4f0), xE1 + 0.05, 1.75, zE0 + 0.9);
+      bloque(0.12, 0.18, 0.12, mate(0x8a8f94), xE1 + 0.1, 3.0, zP + 1.5);
       // techo grande: sube hacia el Auditorio (-z); volado al frente
       const ADEL = 2.5;   // (anotaciones, dic. 2026) techo y columna en V corridos hacia la plaza
       const yLo = 4.7, yHi = 6.4, xT0 = xB0 - 1.0 + ADEL, xT1 = fx + 4.2 + ADEL, zT0 = zB0 + 0.4, zT1 = zE0 - 0.8;
@@ -2728,6 +2772,8 @@ if (datos.campus.parqueo) {
       // columna en V: dos tubos grises desde un dado de concreto al frente del paso
       const xV = fx + 1.6 + ADEL, zV = (zB0 + zE1) / 2;
       bloque(0.9, 0.45, 0.9, mate(0xd4d1ca), xV, 0.22, zV);
+      bloque(0.6, 0.04, 0.6, acG, xV, 0.47, zV);                                                   // placa de acero
+      for (const dx of [-0.24, 0.24]) for (const dz of [-0.24, 0.24]) bloque(0.04, 0.08, 0.04, acG, xV + dx, 0.5, zV + dz);
       for (const zTop of [zV + 1.3, zV - 1.7]) {
         const yTop = yEn(zTop) - 0.35, dz = zTop - zV, Lc = Math.hypot(dz, yTop - 0.45);
         const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, Lc, 12), acG);
