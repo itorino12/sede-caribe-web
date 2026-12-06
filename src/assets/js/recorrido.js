@@ -2115,9 +2115,12 @@ for (const e of datos.campus.edificios) {
         const grisM = new THREE.MeshStandardMaterial({ color: 0x7b8287, roughness: 0.5, metalness: 0.3 });
         // la otra puerta va al fondo, a 5 cm del final de la pared; entre ella y la del Auditorio, dos hileras de
         // ventanas de vidrio más pequeñas (anotaciones, dic. 2026)
-        const mD = FA.largo - 0.05 - 0.6, m0 = mP + 1.6, m1 = mD - 1.1, nV = Math.max(1, Math.round((m1 - m0) / 1.45));
+        // (anotaciones) la puerta del fondo, 1,5 m más hacia el frente; cuatro columnas de ventanas menos, centradas
+        // entre las dos puertas, a 1,45 m entre centros
+        const mD = FA.largo - 0.05 - 0.6 - 1.5, m0 = mP + 1.6, m1 = mD - 1.1;
+        const nV = Math.max(1, Math.round((m1 - m0) / 1.45) - 4), mC = (mP + 1.1 + mD - 0.6) / 2;
         for (let k = 0; k < nV; k++) {
-          const mV = m0 + ((m1 - m0) * (k + 0.5)) / nV;
+          const mV = mC + (k - (nV - 1) / 2) * 1.45;
           for (const yV of [2.55, 1.45]) {
             pieza(1.15, 0.85, 0.08, grisM, mV, 0.0, yV);                             // marco
             pieza(1.03, 0.73, 0.06, vidrioP, mV, -0.02, yV);                          // vidrio metido
