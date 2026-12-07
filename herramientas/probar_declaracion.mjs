@@ -2,7 +2,7 @@
 // Uso: node herramientas/probar_declaracion.mjs
 import fs from "fs";
 import { fileURLToPath } from "url";
-import { revisar, leerObservacion, escribirObservacion, minutos, fraccion, horaEstandar, horas, horaCompleta, leerPersona } from "../src/assets/js/declaracion-reglas.js";
+import { revisar, leerObservacion, separarObservaciones, escribirObservacion, minutos, fraccion, horaEstandar, horas, horaCompleta, leerPersona } from "../src/assets/js/declaracion-reglas.js";
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
 const ejemplo = JSON.parse(fs.readFileSync(raiz + "herramientas/fuentes/declaracion/ejemplo-orh.json", "utf8"));
@@ -72,7 +72,25 @@ ok(!reglas(r).includes("B1") && !reglas(r).includes("B4") && r.errores.some((e) 
 // encabezado de un PDF subido
 const per = leerPersona("Nombre de la persona funcionaria: Persona de Prueba Identificación: 1-0000-0000 Teléfono 0000-0000\nUnidad Académica o Administrativa: Sede del Caribe Correo electrónico: prueba@ucr.ac.cr");
 ok(per.nombre === "Persona de Prueba" && per.identificacion === "1-0000-0000" && per.telefono === "0000-0000" && per.unidad === "Sede del Caribe" && per.correo === "prueba@ucr.ac.cr", "encabezado leído", JSON.stringify(per));
+ok(leerPersona("Nombre de l a persona funcionar ia : Persona de Prueba Identificación: 1-0000-0000").nombre === "Persona de Prueba", "etiqueta partida por letras");
 ok(Object.keys(leerPersona("Nombre de la persona funcionaria: Identificación: Teléfono")).length === 0, "encabezado vacío no inventa datos");
+
+// varias etiquetas en un solo renglón: cada una va a su fila
+d = { filas: [
+  { seccion: "ucr", lugar: "Sede", cargo: "Interino Licenciado", jornada: "1/2", desde: "1/1/2027", hasta: "7/3/2027", dias: { L: { de: "08:00", a: "12:00" }, K: { de: "08:00", a: "12:00" }, M: { de: "08:00", a: "10:00" }, J: { de: "08:00", a: "15:00" }, V: { de: "14:00", a: "18:00" } } },
+  { seccion: "ucr", lugar: "Sede", cargo: "Consejo de Carrera", jornada: "1/8", desde: "1/1/2027", hasta: "7/3/2027", dias: { V: { de: "08:00", a: "14:00" } } },
+  { seccion: "ucr", lugar: "Sede", cargo: "Coordinación de Carrera", jornada: "3/8", desde: "1/1/2027", hasta: "7/3/2027", dias: { L: { de: "13:00", a: "18:00" }, K: { de: "13:00", a: "15:00" }, M: { de: "10:00", a: "19:00" } } },
+  { seccion: "otras", lugar: "FUNDEVI", cargo: "Coordinador", jornada: "1/4", desde: "1/1/2027", hasta: "31/12/2027", dias: { K: { de: "15:00", a: "20:00" }, J: { de: "15:00", a: "20:00" } } },
+], observaciones: ["Apoyo U. Académica L, K 08-12, M 08-10, J 8-15 y V14-18. Coord. IE: L 13-18, K 13-15; M 10-19. Consejo Carrera: V 8-12, 13-14. ED204: K,J 15-20."] };
+const unRenglon = d.observaciones[0];
+for (const [nombre, lineas] of [["un renglón", [unRenglon]], ["dos renglones", unRenglon.split(/(?=Coord)/)]]) {
+  d.observaciones = lineas;
+  r = revisar(d);
+  ok(!reglas(r).length, `etiquetas seguidas, ${nombre}: sin errores`, JSON.stringify(r.errores.map((e) => e.donde + " " + e.texto)));
+  ok(r.totales.ucr === 2400 && r.totales.total === 3000, `etiquetas seguidas, ${nombre}: 40 h y 50 h`, JSON.stringify(r.totales));
+  ok(r.verificar.some((v) => v.regla === "A10" && /miércoles: 10 h/i.test(v.texto)), `etiquetas seguidas, ${nombre}: el miércoles descuenta el almuerzo`);
+}
+ok(separarObservaciones(esc).length === 1, "las actividades de un curso no se separan");
 
 // B4: Observaciones obligatorias
 d = copia(); d.observaciones = [];

@@ -115,8 +115,10 @@ const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 // ---------- datos de la persona (encabezado de un PDF subido; nunca salen del dispositivo) ----------
 
 export function leerPersona(texto) {
-  const campos = [["nombre", /Nombre\s+de\s+la\s+persona\s+funcionaria\s*:?/i], ["identificacion", /Identificaci[oó]n\s*:?/i],
-    ["telefono", /Tel[eé]fono\s*:?/i], ["unidad", /Unidad\s+Acad[eé]mica\s+o\s+Administrativa\s*:?/i], ["correo", /Correo\s+electr[oó]nico\s*:?/i]];
+  // los PDF exportados de Excel parten las etiquetas («Nombre de l a persona funcionar ia»): se admiten espacios entre letras
+  const suelta = (e) => new RegExp(e.replace(/ /g, "").split("").map((c) => c === "o" ? "[oó]" : c === "e" ? "[eé]" : c).join("\\s*") + "\\s*:?", "i");
+  const campos = [["nombre", suelta("Nombre de la persona funcionaria")], ["identificacion", suelta("Identificacion")],
+    ["telefono", suelta("Telefono")], ["unidad", suelta("Unidad Academica o Administrativa")], ["correo", suelta("Correo electronico")]];
   const t = String(texto ?? "").replace(/\s+/g, " ");
   const halladas = campos.map(([k, re]) => { const m = t.match(re); return m && { k, ini: m.index, fin: m.index + m[0].length }; }).filter(Boolean).sort((a, b) => a.ini - b.ini);
   const per = {};
@@ -141,16 +143,41 @@ function rangoHoras(a, b, suf) {
   return y > x ? [x, y] : null;
 }
 
+// Un renglón puede traer varias etiquetas seguidas («Coordinación: L 13-18. Consejo: V 8-12»): se separa
+// antes de leerlo, porque cada una puede corresponder a una fila distinta de la tabla.
+const RE_ETIQUETA = /:(?=\s*(?:(?:contacto|consulta|atenci[oó]n|preparaci[oó]n|clases|lecciones)\b|[LKMJVS](?:\s*(?:,|y|e|-)\s*[LKMJVS])*\s*\d))/gi;
+const RE_ACTIVIDAD = /(?:contacto|consulta|atenci[oó]n|preparaci[oó]n|clases|lecciones)\s*$/i;
+const RE_FIN_RANGO = /\d{1,2}(?:[:.]\d{2})?\s*(?:a\.?\s*m\.?|p\.?\s*m\.?|md|m\.d\.|hrs?\.?|h)?\s*(?:a|al|-|–|—|hasta)\s*\d{1,2}(?:[:.]\d{2})?(?:\s*(?:a\.\s*m\.|p\.\s*m\.|am\b|pm\b|md\b|m\.d\.|hrs?\b\.?|h\b))?/gi;
+
+export function separarObservaciones(linea) {
+  const txt = String(linea ?? "");
+  // los paréntesis son notas: no cuentan para cortar (se tapan sin cambiar las posiciones)
+  const plano = txt.replace(/\([^)]*\)/g, (n) => "_".repeat(n.length));
+  const cortes = [0];
+  for (const m of plano.matchAll(RE_ETIQUETA)) {
+    const antes = plano.slice(cortes[cortes.length - 1], m.index);
+    if (RE_ACTIVIDAD.test(antes)) continue; // «– Consulta:» sigue siendo la misma línea
+    const rangos = [...antes.matchAll(RE_FIN_RANGO)];
+    if (!rangos.length) continue; // es la primera etiqueta del renglón
+    const u = rangos[rangos.length - 1];
+    const cola = antes.slice(u.index + u[0].length);
+    const sep = cola.match(/^[\s.;,|/–—-]*/)[0];
+    if (!/[a-záéíóúñ]{2}/i.test(cola.slice(sep.length))) continue;
+    cortes.push(cortes[cortes.length - 1] + u.index + u[0].length + sep.length);
+  }
+  return cortes.map((c, i) => txt.slice(c, cortes[i + 1]).trim()).filter(Boolean);
+}
+
 // Lee una línea de Observaciones: «Etiqueta: [Actividad:] DÍAS h a h y h a h, DÍAS h a h – Actividad: …»
 export function leerObservacion(linea) {
   const original = String(linea ?? "").trim();
   const notas = [];
   let txt = original.replace(/\(([^)]*)\)/g, (_, n) => { notas.push(n.trim()); return " "; });
   let etiqueta = "";
-  const i = txt.search(/:\s*(?:(?:contacto|consulta|atenci[oó]n|preparaci[oó]n|clases|lecciones)\b|[LKMJVS](?:\s*[,y-]\s*[LKMJVS])*\s+\d)/i);
+  const i = txt.search(/:\s*(?:(?:contacto|consulta|atenci[oó]n|preparaci[oó]n|clases|lecciones)\b|[LKMJVS](?:\s*[,y-]\s*[LKMJVS])*\s*\d)/i);
   if (i > 0) { etiqueta = txt.slice(0, i).trim(); txt = txt.slice(i + 1); }
   else {
-    const j = txt.search(/\b[LKMJVS](?:\s*[,y]\s*[LKMJVS])*\s+\d/);
+    const j = txt.search(/\b[LKMJVS](?:\s*[,y]\s*[LKMJVS])*\s*\d/);
     if (j > 0) { etiqueta = txt.slice(0, j).replace(/[:\-–\s]+$/, "").trim(); txt = txt.slice(j); }
   }
   const tramos = [], dudas = [];
@@ -168,7 +195,7 @@ export function leerObservacion(linea) {
       const a = DIAS.indexOf(m[1]), b = DIAS.indexOf(m[2]);
       if (a >= 0 && b >= a) { dias = DIAS.slice(a, b + 1); pos += m[0].length; continue; }
     }
-    if ((m = resto.match(/^\s*([LKMJVS](?:\s*(?:,|y|e)\s*[LKMJVS])*)\b(?![a-záéíóúñ])/))) {
+    if ((m = resto.match(/^\s*([LKMJVS](?:\s*(?:,|y|e)\s*[LKMJVS])*)(?![A-Za-zÁÉÍÓÚÑáéíóúñ])/))) {
       dias = m[1].split(/\s*(?:,|y|e)\s*/).map((x) => x.trim()).filter(Boolean);
       pos += m[0].length; continue;
     }
@@ -333,7 +360,7 @@ export function revisar(decl) {
   if (malas.length) err("B7", "menor", "Vigencias", formatos.size > 1 && formatos.has("d/m/aaaa") ? "Las fechas mezclan formatos." : "Las fechas no usan el formato d/m/aaaa (usan guiones u otro separador).", "Escriba todas las fechas como d/m/aaaa, por ejemplo 20/7/2026.");
 
   // 3. Observaciones: se leen y se asignan a la fila cuyo horario las contiene (B4)
-  const obs = (decl.observaciones || []).map((l) => String(l).trim()).filter(Boolean).map(leerObservacion);
+  const obs = (decl.observaciones || []).flatMap(separarObservaciones).map(leerObservacion);
   for (const o of obs) {
     o.tramos = o.tramos.map((t) => ({ ...t, de: horaCompleta(t.de), a: horaCompleta(t.a) }));
     o.fila = null;
@@ -498,9 +525,12 @@ export function revisar(decl) {
         `${nombreFila(x.f)} (${hora(x.t[0])}–${hora(x.t[1])}) se traslapa con ${nombreFila(y.f)} (${hora(y.t[0])}–${hora(y.t[1])}).`,
         "Mueva uno de los dos horarios. La superposición horaria está prohibida y puede ser causa de despido si no se corrige (art. 41 del Convenio).");
     }
-    const total = suma(unir(lista.map((x) => x.t)));
+    // la carga del día descuenta el almuerzo igual que la fila, si la fila no lo contó como trabajado
+    const neto = (l) => suma(unir(l.flatMap(({ f, t }) => t[0] < ALMUERZO[0] && t[1] > ALMUERZO[1] && f.efectivas === f.sinAlmuerzo
+      ? [[t[0], ALMUERZO[0]], [ALMUERZO[1], t[1]]] : [t])));
+    const total = neto(lista);
     if (total > 12 * 60) err("A11", "menor", NOMBRE_DIA[d], `Ese día suma ${horas(total)} h de trabajo; pasa la alerta de 12 h diarias (criterio interno).`, "Reparta mejor la carga si puede.");
-    const totalUcr = suma(unir(lista.filter((x) => x.f.seccion === "ucr").map((x) => x.t)));
+    const totalUcr = neto(lista.filter((x) => x.f.seccion === "ucr"));
     if (totalUcr > 8 * 60) ver("A10", `${NOMBRE_DIA[d]}: ${horas(totalUcr)} h en la UCR; la referencia del Código de Trabajo es 8 h diarias por patrono en jornada diurna (confirmar en el texto oficial).`);
     // fin de un trabajo y comienzo de otro en distinto lugar, sin tiempo de traslado
     for (const x of lista) for (const y of lista) {
