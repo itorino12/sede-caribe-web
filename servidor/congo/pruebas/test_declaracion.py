@@ -112,3 +112,9 @@ def test_gemini_json_cortado_o_invalido():
         "candidates": [{"content": {"parts": [{"text": "no es json"}]}, "finishReason": "STOP"}]})))
     with pytest.raises(ProveedorError):
         invalido.generar_json("s", [{"text": "x"}], {})
+
+
+def test_dia_en_dos_renglones_no_se_pisa():
+    from congo.rutas.declaracion import _dias
+    horario = [{"dia": "miercoles", "de": "08:00", "a": "12:00"}, {"dia": "miercoles", "de": "13:00", "a": "17:00"}]
+    assert list(_dias(horario).values()) == [{"de": "08:00", "a": "17:00"}]

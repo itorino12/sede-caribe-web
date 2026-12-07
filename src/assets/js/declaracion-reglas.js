@@ -117,8 +117,12 @@ const sinTildes = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 export function leerPersona(texto) {
   // los PDF exportados de Excel parten las etiquetas («Nombre de l a persona funcionar ia»): se admiten espacios entre letras
   const suelta = (e) => new RegExp(e.replace(/ /g, "").split("").map((c) => c === "o" ? "[oó]" : c === "e" ? "[eé]" : c).join("\\s*") + "\\s*:?", "i");
-  const campos = [["nombre", suelta("Nombre de la persona funcionaria")], ["identificacion", suelta("Identificacion")],
-    ["telefono", suelta("Telefono")], ["unidad", suelta("Unidad Academica o Administrativa")], ["correo", suelta("Correo electronico")]];
+  // se admiten también las etiquetas del formulario anterior («Número de cédula», «Dirección electrónica»…)
+  const una = (...res) => new RegExp(res.map((r) => r.source).join("|"), "i");
+  const campos = [["nombre", una(suelta("Nombre de la persona funcionaria"), /Nombre\s+del\s+funcionario\s*(?:\(\s*a?\s*\)?)?\s*:?/)],
+    ["identificacion", una(/N[uú]mero\s+de\s+c[eé]dula\s*:?/, suelta("Identificacion"))],
+    ["telefono", una(/N[uú]mero\s+de\s+tel[eé]fono(?:\s+del\s+dom[a-z]*)?\s*:?/, suelta("Telefono"))],
+    ["unidad", suelta("Unidad Academica o Administrativa")], ["correo", una(suelta("Correo electronico"), /Direcci[oó]n\s+electr[oó]nica\s*:?/)]];
   const t = String(texto ?? "").replace(/\s+/g, " ");
   const halladas = campos.map(([k, re]) => { const m = t.match(re); return m && { k, ini: m.index, fin: m.index + m[0].length }; }).filter(Boolean).sort((a, b) => a.ini - b.ini);
   const per = {};
@@ -280,7 +284,6 @@ export function revisar(decl) {
     let n = 0;
     for (const f of decl.filas || []) {
       if (f.seccion !== sec) continue;
-      n++;
       const dias = {};
       for (const d of DIAS) {
         const x = f.dias?.[d] || {};
@@ -294,6 +297,18 @@ export function revisar(decl) {
       }
       const vacia = !f.lugar && !f.cargo && !f.jornada && !f.desde && !f.hasta && !Object.keys(dias).length;
       if (vacia) continue;
+      // renglón con solo horas: es el segundo tramo de la fila de arriba (como en el formulario de la ORH)
+      const previa = filas[filas.length - 1];
+      if (previa?.seccion === sec && !f.lugar && !f.cargo && !f.jornada && !f.desde && !f.hasta) {
+        for (const [d, x] of Object.entries(dias)) {
+          const y = previa.dias[d];
+          if (!y) previa.dias[d] = x;
+          else if (x.de != null && x.a != null && y.de != null && y.a != null) previa.dias[d] = { ...y, de: Math.min(y.de, x.de), a: Math.max(y.a, x.a),
+            deTxt: x.de < y.de ? x.deTxt : y.deTxt, aTxt: x.a > y.a ? x.aTxt : y.aTxt, doce: y.doce || x.doce, incompleta: y.incompleta || x.incompleta };
+        }
+        continue;
+      }
+      n++;
       filas.push({ ...f, n, dias, frac: fraccion(f.jornada), clase: sec === "otras" ? claseOtra(f) : "ucr" });
     }
   }
@@ -361,11 +376,13 @@ export function revisar(decl) {
 
   // 3. Observaciones: se leen y se asignan a la fila cuyo horario las contiene (B4)
   const obs = (decl.observaciones || []).flatMap(separarObservaciones).map(leerObservacion);
+  const partes = []; // una línea puede repartirse entre varias filas (un curso en dos recintos)
   for (const o of obs) {
     o.tramos = o.tramos.map((t) => ({ ...t, de: horaCompleta(t.de), a: horaCompleta(t.a) }));
     o.fila = null;
-    if (!o.tramos.length) { o.sinHorario = true; continue; }
+    if (!o.tramos.length) { o.sinHorario = true; partes.push(o); continue; }
     let mejor = null;
+    const candidatas = [];
     for (const f of filas) {
       let dentro = 0, cruce = 0;
       for (const t of o.tramos) {
@@ -377,10 +394,31 @@ export function revisar(decl) {
       const etq = sinTildes(o.etiqueta), cargo = sinTildes(f.cargo), lugar = sinTildes(f.lugar);
       const pista = (cargo && etq.includes(cargo)) || (lugar && etq.includes(lugar)) ? 0.5 : 0;
       const puntos = dentro * 2 + cruce + pista + (dentro === o.tramos.length ? 100 : 0);
+      if (cruce) candidatas.push({ f, puntos });
       if (cruce && (!mejor || puntos > mejor.puntos)) mejor = { f, puntos, completa: dentro === o.tramos.length };
     }
-    if (mejor) { o.fila = mejor.f; o.completa = mejor.completa; }
+    if (!mejor) { partes.push(o); continue; }
+    o.fila = mejor.f; o.completa = mejor.completa;
+    // cada tramo va a la fila cuyo horario lo contiene; si ninguna lo contiene, a la que se le cruza
+    candidatas.sort((a, b) => b.puntos - a.puntos);
+    const cabe = (f, t) => { const x = f.dias[t.dia]; return x && x.de != null && x.a != null && t.de >= x.de && t.a <= x.a; };
+    const toca = (f, t) => { const x = f.dias[t.dia]; return x && x.de != null && x.a != null && solapan([t.de, t.a], [x.de, x.a]); };
+    const orden = [mejor.f, ...candidatas.map((c) => c.f).filter((f) => f !== mejor.f)];
+    if (!o.tramos.some((t) => !cabe(mejor.f, t) && orden.some((f) => cabe(f, t)))) { partes.push(o); continue; }
+    const grupos = new Map();
+    for (const t of o.tramos) {
+      const f = orden.find((g) => cabe(g, t)) || orden.find((g) => toca(g, t)) || mejor.f;
+      if (!grupos.has(f)) grupos.set(f, []);
+      grupos.get(f).push(t);
+    }
+    let primera = true;
+    for (const [f, tramos] of grupos) {
+      partes.push({ ...o, fila: f, tramos, completa: tramos.every((t) => cabe(f, t)), dudas: primera ? o.dudas : [], compartida: o });
+      primera = false;
+    }
   }
+  obs.length = 0;
+  obs.push(...partes);
   for (const o of obs) {
     if (o.dudas.length) err("B4", "menor", `Observaciones: «${o.texto.slice(0, 60)}${o.texto.length > 60 ? "…" : ""}»`, `Parte del horario no se puede leer (${o.dudas.join("; ")}).`, "Escriba cada tramo como «K 08 a 12 y 13 a 15»: día, hora inicial «a» hora final.");
     if (o.sinHorario) continue;
@@ -462,6 +500,7 @@ export function revisar(decl) {
 
   // 5. carga docente (C1–C4)
   for (const f of filas) {
+    if (f.obs.some((o) => o.compartida)) continue; // se revisa por curso, más abajo
     const conAct = f.obs.some((o) => o.tramos.some((t) => t.actividad));
     if (!(f.tipo === "curso" || conAct)) continue;
     const donde = nombreFila(f);
@@ -483,6 +522,26 @@ export function revisar(decl) {
       if (p === debe && rango && c / 60 >= rango[0] && c / 60 <= rango[1] && !sc) bien.push(`${donde}: contacto ${horas(c)} h, consulta ${horas(q)} h y preparación ${horas(p)} h cumplen C1–C3.`);
       if (p !== debe) err("C3", "grave", donde, `Preparación: ${horas(p)} h. El resto de la jornada (${horas(f.esperadas)} − ${horas(c)} − ${horas(q)}) es ${horas(debe)} h.`, `Declare ${horas(debe)} h de preparación.`);
     }
+  }
+
+  // 5b. cursos repartidos entre filas, y las demás líneas con actividades de esas mismas filas
+  const filasRepartidas = new Set(obs.filter((o) => o.compartida).map((o) => o.fila));
+  const cursos = new Set(obs.filter((o) => filasRepartidas.has(o.fila)).map((o) => o.compartida || o));
+  for (const o of cursos) {
+    if (!o.tramos.some((t) => t.actividad)) continue;
+    const donde = `Observaciones: ${o.etiqueta || o.texto.slice(0, 60)}`;
+    const sumaAct = (act) => {
+      const porDia = {};
+      for (const t of o.tramos) if ((t.actividad || "") === act) (porDia[t.dia] ||= []).push([t.de, t.a]);
+      return Object.values(porDia).reduce((s, t) => s + suma(unir(t)), 0);
+    };
+    const c = sumaAct("contacto"), q = sumaAct("consulta"), p = sumaAct("preparacion"), sc = sumaAct("");
+    const total = c + q + p + sc, frac = total / 2400, rango = CONTACTO[frac];
+    if (sc) err("C3", "menor", donde, `${horas(sc)} h del curso no dicen si son contacto, consulta o preparación.`, "Clasifique esos tramos.");
+    if (c && q !== c / 2) err("C2", "grave", donde, `Consulta: ${horas(q)} h. Con ${horas(c)} h de contacto deben ser ${horas(c / 2)} h (media hora por cada hora de contacto).`, `Declare ${horas(c / 2)} h de consulta.`);
+    if (!rango) { ver("C1", `${donde}: el curso suma ${horas(total)} h, que no corresponden a 1/8, 1/4, 3/8 ni 1/2; confirme su jornada.`); continue; }
+    if (c / 60 < rango[0] || c / 60 > rango[1]) err("C1", "grave", donde, `Contacto: ${horas(c)} h. Para ${textoJornada(frac)} se permiten ${rango[0]} o ${rango[1]} h.`, `Declare ${rango[0]} o ${rango[1]} h de contacto, según el curso.`);
+    if (c / 60 >= rango[0] && c / 60 <= rango[1] && q === c / 2 && !sc) bien.push(`${donde}: ${horas(total)} h con contacto ${horas(c)}, consulta ${horas(q)} y preparación ${horas(p)} cumplen C1 y C2.`);
   }
 
   // 6. totales (A1, A2, A3, A5, B2, A11, A10)

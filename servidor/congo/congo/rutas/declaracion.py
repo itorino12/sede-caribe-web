@@ -63,6 +63,7 @@ Copie exactamente lo que está escrito, sin corregir ni completar nada:
 - Una fila por cada renglón con datos de la tabla «UNIVERSIDAD DE COSTA RICA» (seccion "ucr") y de la tabla «OTRAS INSTITUCIONES PÚBLICAS, PRIVADAS Y FUNDACIONES» (seccion "otras"), en el orden en que aparecen. Omita los renglones vacíos.
 - Columnas: Lugar de Trabajo, Cargo o Categoría, Jornada de Trabajo, Vigencia desde y hasta, y el horario.
 - horario: un elemento por cada día de esa fila que tenga alguna hora escrita, con su hora «De» y su hora «A». Cada día ocupa dos columnas (De y A): revise las dos. Recorra los seis días de izquierda a derecha (lunes, martes, miércoles, jueves, viernes, sábado) y no omita ninguno que tenga horas. Celda vacía = cadena vacía.
+- Un renglón que solo tiene horas (sin lugar ni cargo) continúa la fila de arriba: agregue esas horas a esa fila como otro elemento del mismo día, sin reemplazar el primero.
 - Antes de responder, compruebe cada fila contra las Observaciones: suelen repetir los mismos días y horas (L = lunes, K = martes, M = miércoles, J = jueves, V = viernes, S = sábado). Si una Observación menciona un día que usted no anotó en la fila, vuelva a mirar esa fila en la imagen. Copie de la tabla, no de las Observaciones.
 - Fechas y horas tal como se ven: si dice «20-7-2026», escriba «20-7-2026»; si dice «08:00», escriba «08:00».
 - Observaciones: una cadena por renglón, con el texto completo y literal (abreviaturas de días incluidas: L, K, M, J, V, S).
@@ -88,13 +89,24 @@ def _limpio(v, largo=300):
     return enmascarar(str(v or "").strip())[:largo]
 
 
+def _minutos(hora):
+    partes = [int(x) for x in "".join(c if c.isdigit() else " " for c in hora).split()[:2]]
+    return partes[0] * 60 + (partes[1] if len(partes) > 1 else 0) if partes else 0
+
+
 def _dias(horario):
     letra = {n: l for l, n in DIAS}
     dias = {}
     for h in (horario or [])[:12]:
         if not isinstance(h, dict) or h.get("dia") not in letra or not (h.get("de") or h.get("a")):
             continue
-        dias[letra[h["dia"]]] = {"de": _limpio(h.get("de"), 12), "a": _limpio(h.get("a"), 12)}
+        nuevo = {"de": _limpio(h.get("de"), 12), "a": _limpio(h.get("a"), 12)}
+        previo = dias.get(letra[h["dia"]])
+        if previo:  # día en dos renglones (08-12 y 13-17): de la primera hora a la última, sin perder ninguna
+            for k, mejor in (("de", min), ("a", max)):
+                horas = [x for x in (previo[k], nuevo[k]) if x]
+                nuevo[k] = mejor(horas, key=_minutos) if horas else ""
+        dias[letra[h["dia"]]] = nuevo
     return dias
 
 

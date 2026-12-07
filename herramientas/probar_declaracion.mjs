@@ -92,6 +92,24 @@ for (const [nombre, lineas] of [["un renglón", [unRenglon]], ["dos renglones", 
 }
 ok(separarObservaciones(esc).length === 1, "las actividades de un curso no se separan");
 
+// dos cursos repartidos entre dos recintos, con un día en dos renglones
+const h = (de, a) => ({ de, a });
+d = { filas: [
+  { seccion: "ucr", lugar: "Recinto A", cargo: "Interino Licenciado", jornada: "1/2", desde: "5/8/2024", hasta: "8/12/2024", dias: { K: h("08:00", "12:00"), M: h("08:00", "12:00"), J: h("08:00", "12:00"), V: h("08:00", "12:00") } },
+  { seccion: "ucr", lugar: "", cargo: "", jornada: "", desde: "", hasta: "", dias: { M: h("13:00", "17:00") } },
+  { seccion: "ucr", lugar: "Sede", cargo: "Interino Licenciado", jornada: "1/2", desde: "15/7/2024", hasta: "31/12/2024", dias: { K: h("13:00", "17:00"), J: h("13:00", "21:00"), V: h("13:00", "21:00") } },
+], observaciones: ["IF6201 Informática Aplicada a los Negocios: Contacto: K 8 a 12 y J 8 a 12 - Atención: K 13 a 17 – Preparación: J 13 a 21",
+  "IF2000 Programación I: Contacto: M 13 a 17 y V 8 a 12 - Atención: M 08 a 12 – Preparación: V 13 a 21"] };
+r = revisar(d);
+ok(!reglas(r).length, "cursos repartidos: sin errores", JSON.stringify(r.errores.map((e) => e.donde + " " + e.texto)));
+ok(r.totales.ucr === 2400 && r.horas.length === 2, "cursos repartidos: dos filas y 40 h", JSON.stringify(r.totales));
+ok(r.bien.filter((b) => /cumplen C1 y C2/.test(typeof b === "string" ? b : b.texto)).length === 2, "cada curso se revisa completo", JSON.stringify(r.bien));
+d.observaciones[1] = d.observaciones[1].replace("Atención: M 08 a 12", "Atención: M 08 a 10");
+r = revisar(d);
+ok(r.errores.some((e) => e.regla === "C2" && /IF2000/.test(e.donde)), "consulta corta en un curso repartido se detecta", reglas(r).join(","));
+const viejo = leerPersona("Nombre del funcionario( Persona de Prueba Número de cédula 1-0000-0000 Número de teléfono del dom 0000-0000\nUnidad Académica o Administrativa: Sede del Caribe Dirección electrónica: prueba@ucr.ac.cr");
+ok(viejo.nombre === "Persona de Prueba" && viejo.identificacion === "1-0000-0000" && viejo.telefono === "0000-0000" && viejo.correo === "prueba@ucr.ac.cr", "encabezado del formulario anterior", JSON.stringify(viejo));
+
 // B4: Observaciones obligatorias
 d = copia(); d.observaciones = [];
 r = revisar(d);
