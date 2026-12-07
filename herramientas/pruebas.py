@@ -651,6 +651,21 @@ def declaracion(nav, base):
     revisar(tapado["persona"] < 50 and tapado["firmas"] < 50 and tapado["tabla"] > 500, f"datos personales y firmas tapados, tabla visible {tapado}")
     revisar(esperar(p, "/no está disponible/.test(document.querySelector('#dj-estado').textContent)", 5000) and p.is_hidden("#dj-leer") and p.is_hidden("#dj-acepto"), "sin servidor de la Sede no se ofrece el envío")
     p.locator("#dj-envio").screenshot(path=str(SALIDA / "declaracion-tapada.png"))
+    # arrastrar y soltar: mismo resultado que elegir el archivo
+    p.click('[data-modo="pdf"]')
+    revisar(p.is_visible("#dj-subir"), "arrastrar: el recuadro está a la vista")
+    p.evaluate("""() => { document.querySelector('#dj-estado').textContent = '';
+        const dt = new DataTransfer(); dt.items.add(new File(['x'], 'nota.txt', {type: 'text/plain'}));
+        window.__dt = dt; document.querySelector('#dj-subir h2').dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: dt})); }""")
+    revisar(p.evaluate("document.querySelector('#dj-subir').classList.contains('dj-subir--soltar')"), "arrastrar: el recuadro se marca")
+    p.locator("#dj-subir").screenshot(path=str(SALIDA / "declaracion-arrastre.png"))
+    p.evaluate("document.querySelector('#dj-subir h2').dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: window.__dt}))")
+    revisar(esperar(p, "/use un PDF, JPG o PNG/.test(document.querySelector('#dj-estado').textContent)", 5000)
+            and not p.evaluate("document.querySelector('#dj-subir').classList.contains('dj-subir--soltar')"), "soltar otro tipo de archivo avisa y quita la marca")
+    p.evaluate("""(datos) => { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(datos)], 'suelto.pdf', {type: 'application/pdf'}));
+        document.querySelector('#dj-subir h2').dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt})); }""", list(ruta.read_bytes()))
+    revisar(esperar(p, "/generó esta página/.test(document.querySelector('#dj-estado').textContent)", 8000), "soltar el PDF lo carga")
+    p.click('[data-modo="pdf"]')
     p.click('[data-modo="formulario"]')
     revisar(esperar(p, "document.querySelector('[data-p=nombre]').value === 'Persona de Prueba'", 3000), "al volver, el borrador propio sigue ahí")
     axe = leer_axe()

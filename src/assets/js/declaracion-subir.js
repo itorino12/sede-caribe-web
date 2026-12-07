@@ -22,6 +22,28 @@ export function iniciar(c) {
   $("#dj-archivo").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) leer(f).catch(fallo); });
   $("#dj-acepto").addEventListener("change", (e) => { $("#dj-leer").disabled = !e.target.checked || !pendiente; });
   $("#dj-leer").addEventListener("click", () => enviar().catch(fallo));
+  arrastrar();
+}
+
+// Soltar el archivo sobre el recuadro hace lo mismo que elegirlo con el botón.
+function arrastrar() {
+  const zona = $("#dj-subir"), entrada = $("#dj-archivo");
+  const conArchivo = (e) => !zona.hidden && [...(e.dataTransfer?.types || [])].includes("Files");
+  const marcar = (si) => zona.classList.toggle("dj-subir--soltar", si);
+  // en toda la ventana: si se suelta fuera del recuadro, el navegador no abre el archivo y se pierde la página
+  for (const tipo of ["dragover", "drop"]) window.addEventListener(tipo, (e) => {
+    if (!conArchivo(e)) return;
+    e.preventDefault();
+    const dentro = zona.contains(e.target);
+    if (tipo === "dragover") { e.dataTransfer.dropEffect = dentro ? "copy" : "none"; marcar(dentro); return; }
+    marcar(false);
+    const archivos = e.dataTransfer.files;
+    if (!dentro || !archivos.length) return;
+    if (archivos.length > 1) { estado("Suelte un solo archivo a la vez."); return; }
+    entrada.files = archivos;
+    leer(archivos[0]).catch(fallo);
+  });
+  zona.addEventListener("dragleave", (e) => { if (!zona.contains(e.relatedTarget)) marcar(false); });
 }
 
 function fallo(e) {

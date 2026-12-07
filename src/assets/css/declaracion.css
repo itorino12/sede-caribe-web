@@ -15,6 +15,7 @@
 
 .dj-subir { border: 1px solid var(--linea); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; background: var(--niebla); }
 .dj-subir p { max-width: 75ch; }
+.dj-subir--soltar { border: 2px dashed var(--azul); padding: 17px 19px; }
 .dj-archivo { display: grid; gap: 6px; font-weight: 600; margin: 12px 0; }
 .dj-archivo input { font: inherit; font-weight: 400; }
 .dj-envio { margin-top: 12px; }
